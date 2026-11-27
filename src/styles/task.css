@@ -486,3 +486,76 @@
   padding-top: 2.5rem;
   padding-bottom: clamp(3rem, 8vh, 5rem);
 }
+
+/* --- Report figures (real images supplied by the group) ---------------------- */
+
+.report-figure {
+  margin: 0;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.report-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.report-figure figcaption {
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-top: 0.75rem;
+}
+
+/* --- Module 04: code file cards ---------------------------------------------- */
+
+.code-files {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 760px) {
+  .code-files {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.code-file {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.code-file:hover {
+  border-color: var(--accent-primary);
+}
+
+.code-file-name {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+}
+
+.code-file-desc {
+  font-size: var(--step-small);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.code-file-cta {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--accent-bright);
+  margin-top: auto;
+}

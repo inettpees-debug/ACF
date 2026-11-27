@@ -64,17 +64,18 @@ export default function Home() {
             <div className="guide-cols">
               <p>
                 <strong>Task 01, the event study.</strong>{" "}
-                Fifty completed M&amp;A deals by US firms, 2010 to 2015. Once our
-                final results are in, the module presents the market-model
-                evidence with interactive visualizations, so the abnormal
-                returns can be explored rather than only read.
+                Fifty completed M&amp;A deals by US firms, 2010 to 2015. The
+                module presents the report&apos;s market-model evidence and an
+                interactive explorer: change the event window, the
+                normal-return model or the outlier rule, and every test
+                responds with the group&apos;s own computed numbers.
               </p>
               <p>
                 <strong>Task 02, CEO compensation.</strong>{" "}
                 Compensation data for roughly 10,000 CEOs across 2000 to 2010.
-                The module will carry the regression evidence on firm size,
-                profitability, and shareholder value, with interactive
-                statistical results when the analysis is final.
+                The module carries the regression evidence on firm size,
+                profitability, and shareholder value, with the report&apos;s
+                own figures and key results across specifications.
               </p>
               <p>
                 <strong>Task 03, CSR and governance.</strong>{" "}
@@ -85,11 +86,11 @@ export default function Home() {
                 two mini-cases.
               </p>
               <p>
-                <strong>The documents.</strong>{" "}
+                <strong>The documents and the code.</strong>{" "}
                 Every module offers its written submission for download, and
-                module 04 collects the Stata code and logs for reproducibility.
-                The interactive components complement the written work; nothing
-                on this site replaces it.
+                module 04 collects the analysis scripts and run logs behind the
+                reported results. The interactive components complement the
+                written work; nothing on this site replaces it.
               </p>
             </div>
           </div>
@@ -124,12 +125,12 @@ export default function Home() {
                 </span>
               </Link>
             ))}
-            <Link to="/stata" className="module-card enter status-pending">
+            <Link to="/stata" className="module-card enter status-complete">
               <p className="module-num mono">{/* taste-skill-ignore: rulebook module numbering */}04</p>
               <h3>{stataModule.shortTitle}</h3>
               <p className="module-q">{stataModule.question}</p>
-              <p className="module-status mono status-pending">
-                ◌ AWAITING DO-FILES
+              <p className="module-status mono status-complete">
+                ● SCRIPTS &amp; LOGS AVAILABLE
               </p>
               <span className="module-cta mono">
                 Open module <span aria-hidden="true">→</span>
@@ -165,11 +166,31 @@ export default function Home() {
           <ul className="team-row">
             {teamMembers.map((m) => (
               <li key={m.name} className="member enter">
-                <div className="member-portrait" aria-hidden="true">
-                  <span className="mono">PORTRAIT PENDING</span>
-                </div>
+                {m.photo ? (
+                  <img
+                    className="member-photo"
+                    src={`/team/${m.photo}`}
+                    alt={`Portrait of ${m.name}`}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="member-portrait" aria-hidden="true">
+                    <span className="mono">PORTRAIT PENDING</span>
+                  </div>
+                )}
                 <h3 className="member-name">{m.name}</h3>
-                <p className="meta mono">LINKEDIN — TO BE ADDED</p>
+                {m.linkedin ? (
+                  <a
+                    className="member-linkedin mono"
+                    href={m.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn
+                  </a>
+                ) : (
+                  <p className="meta mono">LINKEDIN — TO BE ADDED</p>
+                )}
               </li>
             ))}
           </ul>

@@ -36,13 +36,13 @@ export const tasks: TaskMeta[] = [
     question:
       "Do mergers create value for the shareholders of acquiring companies?",
     points: "10 points",
-    status: "pending",
-    statusLabel: "In preparation (final results not yet supplied)",
+    status: "complete",
+    statusLabel: "Report final · interactive explorer live",
     features: [
       "Market-model estimation for 50 completed US deals (2010–2015)",
       "Abnormal and cumulative abnormal returns around the announcement",
-      "Interactive data explorer, once the group's results are final",
-      "Direct download of the written submission",
+      "Interactive explorer: change the event window, the normal-return model and the outlier rule, and watch every result respond",
+      "Direct download of the written submission (PDF)",
     ],
     brief: [
       "The assignment provides information on 50 M&A announcements by US firms from 2010 to 2015, completed deals above a $100 million size threshold, together with daily stock price series for the acquirers.",
@@ -58,13 +58,13 @@ export const tasks: TaskMeta[] = [
     question:
       "How are firm size, profitability, and shareholder value linked to what CEOs are paid?",
     points: "10 points",
-    status: "pending",
-    statusLabel: "In preparation (final results not yet supplied)",
+    status: "complete",
+    statusLabel: "Report V5 final",
     features: [
       "Compensation of roughly 10,000 CEOs, 2000–2010",
       "Regression evidence on profitability, size, and pay",
-      "Interactive statistical results, once the group's analysis is final",
-      "Direct download of the written submission",
+      "The group's own figures for the pay-size and pay-sensitivity relationships",
+      "Direct download of the written submission (DOCX)",
     ],
     brief: [
       "The assignment works with compensation data for approximately 10,000 CEOs over the 2000–2010 period, including detailed compensation, balance sheet, and income statement information, with firms and their CEOs observed multiple times.",
@@ -93,12 +93,20 @@ export const tasks: TaskMeta[] = [
   },
 ];
 
-export const teamMembers: { name: string }[] = [
-  { name: "Henric Areschoug" },
-  { name: "Yibai Chen" },
-  { name: "Felix Dimmerling" },
-  { name: "Pascal Hardt" },
-  { name: "Inett Pees" },
+export interface TeamMember {
+  name: string;
+  /** photo file inside /public/team, or null while not yet supplied */
+  photo: string | null;
+  /** LinkedIn profile URL, or null while not yet supplied */
+  linkedin: string | null;
+}
+
+export const teamMembers: TeamMember[] = [
+  { name: "Henric Areschoug", photo: null, linkedin: "https://www.linkedin.com/in/alexanderareschoug/" },
+  { name: "Yibai Chen", photo: "yibai-chen.jpg", linkedin: "https://www.linkedin.com/in/franceschan/" },
+  { name: "Felix Dimmerling", photo: null, linkedin: "https://www.linkedin.com/in/felixdimmerling/" },
+  { name: "Pascal Hardt", photo: "pascal-hardt.jpg", linkedin: "https://www.linkedin.com/in/pascal-hardt/" },
+  { name: "Inett Pees", photo: "inett-pees.jpg", linkedin: "https://www.linkedin.com/in/inett-pees-607aa9234/" },
 ];
 
 export const facts: { label: string; value: string }[] = [
@@ -125,14 +133,14 @@ export interface DocumentSpec {
 export const documents: Record<string, DocumentSpec> = {
   "task-1": {
     id: "task-1",
-    label: "Task 01 · Event study write-up",
+    label: "Task 01 · Event study report (PDF)",
     docx: null,
-    pdf: null,
+    pdf: "Task-01-Event-Study.pdf",
   },
   "task-2": {
     id: "task-2",
-    label: "Task 02 · CEO compensation write-up",
-    docx: null,
+    label: "Task 02 · CEO compensation report (DOCX)",
+    docx: "Task-02-CEO-Compensation.docx",
     pdf: null,
   },
   "task-3": {
@@ -150,11 +158,11 @@ export const essaySummary = `It argues that the answer turns less on whether CSR
 /* --- Module 04: Reproducibility appendix ---------------------------------- */
 
 export const stataModule = {
-  title: "Stata Do-Files & Logs",
-  shortTitle: "Stata do-files & logs",
+  title: "Code & Run Logs",
+  shortTitle: "Code & run logs",
   question:
     "How exactly were the reported results generated? Code and logs, open for inspection.",
-  statusLabel: "Structure ready · the group's do-files and logs are pending",
+  statusLabel: "Analysis scripts and run logs available",
 };
 
 /** Variable construction exactly as specified on the professor's assignment

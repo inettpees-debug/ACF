@@ -2,6 +2,16 @@ import TaskPageLayout, { Kpi } from "../components/TaskPageLayout";
 import { tasks } from "../data/site";
 import { usePageTitle } from "../hooks";
 
+/* Key results, transcribed from the group's report (Task_2_CEO_Compensation_V5)
+   and verified against the analysis output (results_v5/results.json). */
+
+const partA = [
+  { spec: "Pooled OLS, raw data", beta: "0.049", gamma: "0.350", n: "19,727" },
+  { spec: "Pooled OLS, winsorized 1/99", beta: "0.826", gamma: "0.358", n: "19,727" },
+  { spec: "Median regression (bootstrap)", beta: "0.043", gamma: "—", n: "19,727" },
+  { spec: "Firm fixed effects, winsorized", beta: "0.64", gamma: "0.34", n: "19,591" },
+];
+
 export default function Task2() {
   const task = tasks[1];
   usePageTitle("02 · CEO Compensation");
@@ -11,10 +21,26 @@ export default function Task2() {
       task={task}
       kpis={
         <>
-          <Kpi label="SAMPLE" value="≈10,000" sub="CEOS · FIRMS OBSERVED MULTIPLE TIMES" />
-          <Kpi label="PERIOD" value="2000–10" sub="FISCAL YEARS · EXECUCOMP" />
-          <Kpi label="BASELINE OLS β / γ" sub="PROFITABILITY · SIZE" pending />
-          <Kpi label="PAY SENSITIVITY" sub="PER $1,000 MKVALT" pending />
+          <Kpi
+            label="SAMPLE"
+            value="19,938"
+            sub="FIRM-YEARS · 2,600 FIRMS · 2000–2010"
+          />
+          <Kpi
+            label="SIZE ELASTICITY"
+            value="0.350"
+            sub="+10% ASSETS ≈ +3.4% TOTAL PAY"
+          />
+          <Kpi
+            label="PAY SENSITIVITY"
+            value="$0.053"
+            sub="PER $1,000 MARKET VALUE · $0.152 WINSORIZED"
+          />
+          <Kpi
+            label="SALARY + BONUS"
+            value="$0.017"
+            sub="PER $1,000 · JENSEN–MURPHY (1990): $0.0135"
+          />
         </>
       }
       pager={{
@@ -32,50 +58,135 @@ export default function Task2() {
       </section>
 
       <section className="task-section">
-        <h2 className="enter">Summary statistics &amp; regression comparison</h2>
-        <div className="stage-grid enter">
-          <div className="stage-main">
-            <h3>Regression comparison · specifications (1)–(5)</h3>
-            <div
-              className="stage-slot"
-              aria-label="Reserved space for the regression comparison table"
-            >
-              <p className="mono">AWAITING FINAL ESTIMATES</p>
-              <p>
-                Baseline OLS, winsorized (1st/99th percentile), pay-performance
-                sensitivity, the gender interaction model, and the
-                omitted-variable transformation — coefficients with standard
-                errors beneath, booktabs rules, N and adjusted R² in the summary
-                block. All values will be transcribed from the group&apos;s
-                final output only.
-              </p>
-            </div>
-          </div>
-          <div className="stage-side">
-            <h3>Economic impact plots</h3>
-            <p>
-              Once results are in: a halftone dot-matrix bar chart comparing a
-              one-standard-deviation shock in Size versus Profitability, and the
-              male-versus-female pay-sensitivity slopes. Dot-matrix fills, amber
-              for the estimate under focus, slate for baselines.
-            </p>
-          </div>
+        <h2 className="enter">The result in one paragraph</h2>
+        <p className="task-paragraph enter">
+          Bigger firms pay their CEOs more, and no other result in the analysis
+          is as clear or as stable: a 10% larger asset base goes with about 3.4%
+          higher total compensation (elasticity 0.350), and this number barely
+          moves in any specification. Profitability also raises pay, but how
+          much depends almost entirely on a handful of firms with tiny asset
+          bases: its coefficient is 0.049 in the raw data and 0.826 once all
+          variables are winsorized at the 1st and 99th percentiles, and the
+          winsorized number is the one the group trusts more. For a CEO who
+          stays in office, pay rises by about 5.3 cents for every $1,000 of
+          additional market value (15.2 cents after winsorizing), most of it
+          through equity grants. The analysis finds no robust gender difference
+          in either relationship; the one significant contrast rests on a
+          single observation.
+        </p>
+      </section>
+
+      <section className="task-section">
+        <h2 className="enter">Key results by part of the assignment</h2>
+        <div className="ex-table-wrap enter">
+          <table className="ex-table">
+            <thead>
+              <tr>
+                <th scope="col">Part</th>
+                <th scope="col">Question</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="is-key">(a)</td>
+                <td>Profitability and size in the pay-level equation</td>
+                <td className="is-strong">
+                  Both positive and significant; size estimated far more
+                  precisely and far more robustly
+                </td>
+              </tr>
+              <tr>
+                <td className="is-key">(b)</td>
+                <td>Pay sensitivity to shareholder value</td>
+                <td className="is-strong">
+                  $0.053 per $1,000 of market value ($0.152 winsorized);
+                  salary plus bonus alone moves by $0.017
+                </td>
+              </tr>
+              <tr>
+                <td className="is-key">(c)</td>
+                <td>Male versus female CEOs</td>
+                <td className="is-strong">
+                  No robust gender difference; the one significant contrast
+                  rests on a single observation
+                </td>
+              </tr>
+              <tr>
+                <td className="is-key">(d)</td>
+                <td>Omitted variables and a transformation</td>
+                <td className="is-strong">
+                  Firm fixed effects leave the size elasticity at 0.34 and
+                  lower the winsorized profitability effect to 0.64
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
       <section className="task-section">
-        <h2 className="enter">Summary statistics matrix</h2>
-        <div className="pending-panel enter" role="note">
-          <p className="pending-title">Table pending</p>
-          <p>
-            Mean, median, standard deviation, minimum, and maximum for all raw
-            and transformed variables (tdc1, at, ni, sale, mkvalt,
-            Profitability, Size, and the log variables), with $000s versus
-            $-millions unit badges.{" "}
-            <strong>
-              No values are shown before the group&apos;s final output exists.
-            </strong>
-          </p>
+        <h2 className="enter">The pay-level equation across specifications</h2>
+        <div className="ex-table-wrap enter">
+          <table className="ex-table">
+            <thead>
+              <tr>
+                <th scope="col">Specification</th>
+                <th scope="col">β (profitability)</th>
+                <th scope="col">γ (size elasticity)</th>
+                <th scope="col">N</th>
+              </tr>
+            </thead>
+            <tbody>
+              {partA.map((row) => (
+                <tr key={row.spec}>
+                  <td className="is-key">{row.spec}</td>
+                  <td className="is-strong">{row.beta}</td>
+                  <td className="is-accent">{row.gamma}</td>
+                  <td>{row.n}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="task-paragraph enter">
+          The dependent variable is log total compensation (ln tdc1). The size
+          elasticity is the one number that stays put across every
+          specification; the profitability coefficient is the one that does
+          not, which is why the report discusses outlier treatment before
+          interpreting it.
+        </p>
+      </section>
+
+      <section className="task-section">
+        <h2 className="enter">Figures from the report</h2>
+        <div className="stage-grid enter">
+          <div className="stage-main">
+            <figure className="report-figure">
+              <img
+                src="/figures/task2-pay-vs-size.png"
+                alt="Scatter of log compensation against firm size with the fitted pay-size relationship"
+                loading="lazy"
+              />
+              <figcaption>
+                Pay and firm size. Reproduced from the group&apos;s report
+                (Figure 1).
+              </figcaption>
+            </figure>
+          </div>
+          <div className="stage-main">
+            <figure className="report-figure">
+              <img
+                src="/figures/task2-sensitivity.png"
+                alt="Sensitivity of the estimated relationships to winsorizing and estimator choice"
+                loading="lazy"
+              />
+              <figcaption>
+                Sensitivity of the estimates. Reproduced from the group&apos;s
+                report (Figure 2).
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
     </TaskPageLayout>

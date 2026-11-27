@@ -7,11 +7,11 @@ Master in Entrepreneurship, deadline December 21, 2026).
 
 | Route | Content | Status |
 |---|---|---|
-| `/` | Homepage: greeting, guide, task index, team | Placeholder team data |
-| `/task-1` | Event study on mergers and acquisitions | Structure ready, **results pending** |
-| `/task-2` | CEO compensation analysis | Structure ready, **results pending** |
+| `/` | Homepage: greeting, guide, task index, team | Team photos + LinkedIn live |
+| `/task-1` | Event study report + interactive explorer (3 controls, views A–E) | **Complete** |
+| `/task-2` | CEO compensation: key results, figures, downloads | **Complete** |
 | `/task-3` | CSR essay (summary + DOCX download) and **The Boardroom** game | **Complete** |
-| `/stata` | Module 04: Stata do-files & logs (reproducibility appendix) | Assignment snippet live, **group code pending** |
+| `/stata` | Module 04: analysis scripts & run logs (reproducibility appendix) | **Scripts + logs live** |
 
 The site is a static single-page app: **Vite + React + TypeScript**, no backend,
 no tracking, no external accounts. The player name in the game is kept in
@@ -93,52 +93,65 @@ npm run preview    # serve the production build locally
 
 ---
 
-## Where to add the missing material
+## Where the results come from (important)
+
+- **Task 01** — every number on `/task-1` is computed by the group's own
+  analysis script (`public/documents/task1-analysis.py`), written by Felix and
+  handed over with a specification. A driver ran the script once, dumped its
+  output for every allowed control combination into
+  **`src/data/task1.json`**, and asserted every check value in the handover
+  (tables 4–10, the AAR path, the per-deal spot checks) before the explorer
+  was built on top of it. At the report's baseline and at every setting that
+  appears in a report table, the site shows exactly the report's numbers.
+- **Task 02** — key results are transcribed from the group's V5 report and
+  verified against the analysis output (`results_v5/results.json`); the two
+  figures are the report's own.
+- **Task 03** — the essay's own summary paragraph, quoted verbatim; the
+  DOCX download is the author's final version. The Boardroom uses only the
+  assignment's figures.
+
+## Data-license note before publishing
+
+The Task 01 share prices come from CRSP via WRDS, licensed to the university.
+The site itself contains only values derived by the group's script (abnormal
+returns, test statistics), not the raw price files — but the handover warns
+that even closely derived data may fall under the license. The GitHub repo is
+private; if the Netlify site is made public, keep it access-restricted or
+check with the professor first. The Moodle upload remains the authoritative
+copy for course members.
+
+## Where to add the remaining material
 
 Everything still outstanding is a clearly marked placeholder on the site.
 Nothing placeholder is presented as finished work.
 
-### 1. Task 01 & Task 02 documents (pending)
+### 1. Portraits for Henric and Felix (pending)
 
-- Drop the final files into **`public/documents/`**, e.g.
-  `Task-01.pdf` and `Task-02.pdf`.
-- Register them in **`src/data/site.ts`** → `documents` (set `pdf` or `docx`
-  to the file name). The download panels on the task pages, the game control
-  strip and the footer pick them up automatically. A pending document never
-  renders a download link.
+- Add `public/team/henric.jpg` / `felix.jpg` (4:5 crop) and set the `photo`
+  field in **`src/data/site.ts`** → `teamMembers`. The three supplied
+  portraits are already wired; the two missing slots render as "PORTRAIT
+  PENDING".
 
-### 2. Task 01 & Task 02 results and datasets (pending)
+### 2. Task 02 PDF (optional)
 
-- Put the figures/tables you want visualized into **`src/data/`** (e.g.
-  `task1Results.ts`, `task2Results.ts`) — transcribed from the final write-up
-  only.
-- Build the interactive explorers inside `src/pages/Task1.tsx` / `Task2.tsx`
-  where reserved placeholder panels already sit. Charts must show only values
-  from the supplied analysis (axes labeled, units, source, table alternative).
+- If a PDF of the compensation report is supplied, add
+  `public/documents/Task-02-CEO-Compensation.pdf` and set `pdf` in
+  `documents["task-2"]`. DOCX stays as the alternative.
 
-### 3. Team portraits and LinkedIn URLs (pending)
-
-- Portraits: add files (e.g. `public/team/henric.jpg`, 4:5 crop) and replace
-  the placeholder slots in **`src/pages/Home.tsx`** (`.member-portrait`).
-- LinkedIn: add the real URLs in **`src/data/site.ts`** → `teamMembers`
-  (add a `linkedin` field per member) and render them in the member cards —
-  `target="_blank" rel="noopener noreferrer"`. Never invent profile URLs.
-
-### 4. Essay PDF (optional)
+### 3. Essay PDF (optional)
 
 - If a PDF version of the CSR essay is supplied, add
   `public/documents/Task-03-CSR-Essay.pdf` and set `pdf` in
-  `src/data/site.ts` → `documents["task-3"]`. DOCX stays as the alternative.
+  `documents["task-3"]`. DOCX stays as the alternative.
 
-### 5. Stata do-files and logs (pending)
+### 4. If the merged Task 1 report changes a number
 
-- `/stata` shows the professor's assigned variable-construction snippet
-  (quoted verbatim, with copy button). Drop the group's final
-  `task01_eventstudy.do` / `task02_excomp.do` and their `.log` outputs into
-  `public/documents/` (or embed the code as strings in `src/pages/Stata.tsx`)
-  and replace the pending slots.
+- Re-run the driver described above (it re-verifies every handover check
+  value) and re-dump `src/data/task1.json`. The explorer reads only that
+  file, so every view updates; if a window or outlier variant is added,
+  extend the grid loop in the driver.
 
-### 6. Game dialogue and branches
+### 5. Game dialogue and branches
 
 All narrative lives in **`src/game/story.ts`** as structured data: rounds,
 choices (`setFlags` + `consequence` lines), endings (`condition` + `lines`),
@@ -166,10 +179,10 @@ Types are in `src/game/types.ts`.
 
 ## Still missing from the team (checklist)
 
-- [ ] Task 01 final write-up (PDF) + dataset/results for the data explorer
-- [ ] Task 02 final write-up (PDF) + dataset/results for the results explorer
-- [ ] Stata do-files + logs for module 04
-- [ ] Five team portraits (consistent 4:5 crop)
-- [ ] Five LinkedIn profile URLs
-- [ ] Decision: use `ending_winner.png` ("NICE CFO") or keep it out?
-- [ ] Optional: PDF export of the CSR essay
+- [ ] Portraits for Henric Areschoug and Felix Dimmerling (4:5 crop)
+- [ ] Confirmation that the LinkedIn URLs are mapped to the right people
+      (the list gave five URLs unlabelled; the current mapping is by
+      name-slug match and needs a once-over)
+- [ ] Confirmation that Felix's Task 1 report is the group's final merged
+      version (the handover said the merge was not yet agreed)
+- [ ] Optional: PDF exports of the Task 02 report and the CSR essay

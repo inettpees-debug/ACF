@@ -5,7 +5,7 @@ const pillars = [
   { to: "/task-1", label: "01 // M&A EVENT STUDY" },
   { to: "/task-2", label: "02 // CEO COMP" },
   { to: "/task-3", label: "03 // CSR & GOV" },
-  { to: "/stata", label: "04 // STATA" },
+  { to: "/stata", label: "04 // CODE & LOGS" },
 ];
 
 export default function SiteNav() {

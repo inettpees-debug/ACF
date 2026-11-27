@@ -1,4 +1,5 @@
 import TaskPageLayout, { Kpi } from "../components/TaskPageLayout";
+import Task1Explorer from "../components/Task1Explorer";
 import { tasks } from "../data/site";
 import { usePageTitle } from "../hooks";
 
@@ -8,66 +9,55 @@ export default function Task1() {
 
   return (
     <TaskPageLayout
-      task={task}
-      kpis={
-        <>
-          <Kpi label="MARKET MODEL α / β" sub="MEAN ADJ. R²" pending />
-          <Kpi label="AAR [0]" sub="ANNOUNCEMENT DAY" pending />
-          <Kpi label="CAAR [−1, +1]" sub="3-DAY WINDOW" pending />
-          <Kpi label="CAAR [−2, +2]" sub="5-DAY WINDOW" pending />
-        </>
-      }
-      pager={{ next: { to: "/task-2", label: "02 · CEO Compensation" } }}
-    >
-      <section className="task-section" id="assignment">
-        <h2 className="enter">The assignment</h2>
-        {task.brief.map((p, i) => (
-          <p key={i} className="task-paragraph enter">
-            {p}
-          </p>
-        ))}
-      </section>
-
-      <section className="task-section">
-        <h2 className="enter">Main stage</h2>
-        <div className="stage-grid enter">
-          <div className="stage-main">
-            <h3>CAAR trajectory · t−2 to t+2</h3>
-            <div className="stage-slot" aria-label="Reserved space for the CAAR trajectory chart">
-              <p className="mono">AWAITING FINAL ESTIMATES</p>
-              <p>
-                The cumulative average abnormal return curve around the
-                announcement, drawn as a 2px signal-amber line with hollow data
-                nodes, once the group&apos;s final estimates are supplied. No
-                curve is shown now because none has been supplied.
-              </p>
-            </div>
-          </div>
-          <div className="stage-side">
-            <h3>Sensitivity &amp; window rationale</h3>
-            <p>
-              Recommended windows from the assignment: event window t−2 to t+2,
-              estimation window t−250 to t−50, with the S&amp;P 500 as the
-              market model. Once results are in, this card explains the
-              econometric rationale for the window and outlier choices the
-              group made, and how sensitive the conclusions are to them.
+        task={task}
+        kpis={
+          <>
+            <Kpi label="AAR [0]" value="−0.31%" sub="ANNOUNCEMENT DAY · N = 49" />
+            <Kpi label="CAAR [−1, +1]" value="−0.99%" sub="3-DAY WINDOW · P = 0.292" />
+            <Kpi label="CAAR [−2, +2]" value="−1.12%" sub="5-DAY WINDOW · P = 0.258" />
+            <Kpi label="SAMPLE" value="49 / 50" sub="DEALS · ONE EXCLUDED (NO PRICES)" />
+          </>
+        }
+        pager={{ next: { to: "/task-2", label: "02 · CEO Compensation" } }}
+      >
+        <section className="task-section" id="assignment">
+          <h2 className="enter">The assignment</h2>
+          {task.brief.map((p, i) => (
+            <p key={i} className="task-paragraph enter">
+              {p}
             </p>
-          </div>
-        </div>
-      </section>
+          ))}
+        </section>
 
-      <section className="task-section">
-        <h2 className="enter">50-deal acquirer breakdown</h2>
-        <div className="pending-panel enter" role="note">
-          <p className="pending-title">Table pending</p>
-          <p>
-            A searchable, sortable table of all 50 acquirers (deal value &gt;
-            $100m, 2010–2015) with each deal&apos;s α, β, adjusted R², and
-            CAR[−2, +2] will appear here, transcribed from the group&apos;s
-            final output. <strong>No figures are shown before they exist.</strong>
+        <section className="task-section">
+          <h2 className="enter">The result in one paragraph</h2>
+          <p className="task-paragraph enter">
+            Across the 49 usable announcements, average abnormal returns are
+            negative on the announcement day and over both requested event
+            windows: −0.31% on day 0, −0.99% over days −1 to +1 and −1.12% over
+            days −2 to +2. None of the four tests the group committed to
+            rejects a zero mean at the 5% level under the baseline
+            specification, and the 95% confidence interval over days −1 to +1
+            runs from −2.86% to +0.88%. The sample points toward a small
+            negative announcement response, but it does not provide
+            statistically significant evidence of an average effect: the
+            evidence neither establishes value creation nor value destruction
+            for acquirer shareholders.
           </p>
-        </div>
-      </section>
-    </TaskPageLayout>
+        </section>
+
+        <section className="task-section">
+          <h2 className="enter">The explorer</h2>
+          <p className="task-paragraph enter">
+            The three controls below change choices the report made before
+            seeing any result: the event window, the normal-return model and
+            the outlier rule. Every number is computed by the group&apos;s own
+            analysis script with the report&apos;s method, so each setting that
+            appears in a report table reproduces the report&apos;s numbers
+            exactly.
+          </p>
+          <Task1Explorer />
+        </section>
+      </TaskPageLayout>
   );
 }

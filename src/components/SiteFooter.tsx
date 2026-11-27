@@ -41,7 +41,7 @@ export default function SiteFooter() {
               <Link to="/task-3">03 // CSR &amp; Governance</Link>
             </li>
             <li>
-              <Link to="/stata">04 // Stata Do-Files &amp; Logs</Link>
+              <Link to="/stata">04 // Code &amp; Run Logs</Link>
             </li>
           </ul>
         </div>

@@ -348,6 +348,29 @@
   color: var(--text-secondary);
 }
 
+.member-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 2px);
+  display: block;
+}
+
+.member-linkedin {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+  transition: color 150ms ease;
+  align-self: flex-start;
+}
+
+.member-linkedin:hover {
+  color: var(--accent-bright);
+}
+
 .member-name {
   color: var(--text-primary);
   font-size: 0.9375rem;

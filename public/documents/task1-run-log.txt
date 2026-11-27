@@ -1,0 +1,968 @@
+Run log: Task 1 event study (analysis-adv-corp-fin-group-assignment-task-1.py)
+started      2026-11-24T21:44:30+01:00
+python       3.13.18 (darwin)
+pandas       3.1.1
+numpy        2.5.5
+scipy        1.18.1
+statsmodels  0.15.0
+openpyxl     3.1.5
+
+files used (relative to the script's folder if inside it)
+  deals        data-acquisitions-adv-corp-fin-group-assignment.xlsx
+  prices       data-share-prices-adv-corp-fin-group-assignment.xlsx
+  log          log-adv-corp-fin-group-assignment-task-1.txt
+
+input files (SHA-256, unchanged after the run: yes)
+  data-acquisitions-adv-corp-fin-group-assignment.xlsx  25cab39f60caf09e713a289368fa0de0e35ed341802d33f92ba4563d8a4a90f2
+  data-share-prices-adv-corp-fin-group-assignment.xlsx  5c7668bde8c906858e5eaf300a2fd3d8da3e47222b1e90b7c46de36d6fbd8ad0
+
+deals_raw: 50 rows, 8 columns
+  date_announcement    datetime64[us]
+  acquirer_name        str
+  target_name          str
+  deal_value           float64
+  target_nation        str
+  acquirer_cusip       str
+  acquirer_sic         int64
+  acquirer_ticker      str
+
+prices_raw: 97,441 rows, 7 columns
+  permno               int64
+  date                 datetime64[us]
+  ticker               str
+  company_name         str
+  price                float64
+  shares_outstanding   float64
+  return_market        float64
+
+AUDIT (G2a): findings only, no data changed
+
+--- audit.profile_deals (8 rows)
+           column          dtype  n_missing  n_unique                 min                 max
+date_announcement datetime64[us]          0        50 2010-02-11 00:00:00 2015-11-16 00:00:00
+    acquirer_name            str          0        48                None                None
+      target_name            str          0        50                None                None
+       deal_value        float64          0        50            1041.688           65999.778
+    target_nation            str          0         4                None                None
+   acquirer_cusip            str          0        48                None                None
+     acquirer_sic          int64          0        32                 811                8062
+  acquirer_ticker            str          0        48                None                None
+
+--- audit.profile_prices (7 rows)
+            column          dtype  n_missing  n_unique                 min                 max
+            permno          int64          0        53               10104               92655
+              date datetime64[us]          0      2014 2009-01-02 00:00:00 2016-12-30 00:00:00
+            ticker            str          0        50                None                None
+      company_name            str          0        56                None                None
+             price        float64          4     23085                0.02            249711.0
+shares_outstanding        float64          4      2222               785.0           8928108.0
+     return_market        float64          0      2014           -0.066634            0.070758
+
+--- audit.duplicates (5 rows)
+                                         check  n_rows
+                         deals: identical rows       0
+          deals: same acquirer ticker and date       0
+                        prices: identical rows       2
+                  prices: same permno and date       2
+prices: same permno and date, different values       0
+
+--- audit.validity (11 rows)
+                                            check  n_rows                                                   affected
+                            prices: price missing       4                                            DELL, PLL, CHTR
+                   prices: price zero or negative       0                                                           
+               prices: shares outstanding missing       4                                            DELL, PLL, CHTR
+      prices: shares outstanding zero or negative       0                                                           
+                    prices: market return missing       0                                                           
+                    deals: deal value below $100M       0                                                           
+            deals: announced outside 2010 to 2015       0                                                           
+          deals: target outside the United States       4 Cisco Systems Inc, Equinix Inc, Microsoft Corp, Perrigo Co
+           deals: CUSIP shorter than 6 characters       3          Amgen Inc, Berkshire Hathaway Inc, Alleghany Corp
+deals: CUSIP starts with a letter (non-US issuer)       1                                      NXP Semiconductors NV
+            deals: ticker with share class suffix       1                                     Berkshire Hathaway Inc
+
+--- audit.market (7 rows)
+                                                 check    n                                          dates
+                          trading days in the calendar 2014                                               
+                dates with more than one market return    0                                               
+                         dates without a market return    0                                               
+                           calendar dates on a weekend    0                                               
+gaps of more than 4 calendar days (date after the gap)    1                                     2012-10-31
+            trading days with |market return| above 5%    4 2009-01-20, 2009-03-10, 2009-03-23, 2011-08-08
+                    smallest and largest market return    2                                -0.0666, 0.0708
+
+--- audit.series (53 rows)
+ permno tickers                                                       names date_first  date_last  n_obs  n_price_missing  n_calendar_gaps
+  10104    ORCL                                                 ORACLE CORP 2009-01-02 2016-12-30   2014                0                0
+  10107    MSFT                                              MICROSOFT CORP 2009-01-02 2016-12-30   2014                0                0
+  11081    DELL                                                    DELL INC 2009-01-02 2013-10-30   1217                2                0
+  12084    NXPI                                    N X P SEMICONDUCTORS N V 2010-08-06 2016-12-30   1613                0                0
+  12308    CHTR CHARTER COMMUNICATIONS INC / CHARTER COMMUNICATIONS INC NEW 2010-09-14 2016-12-30   1587                0                0
+  12558     KMI                                           KINDER MORGAN INC 2011-02-11 2016-12-30   1482                0                0
+  13618    MPLX                                                 M P L X L P 2012-10-26 2016-12-30   1051                0                0
+  13721    ABBV                                                  ABBVIE INC 2013-01-02 2016-12-30   1008                0                0
+  14008    AMGN                                                   AMGEN INC 2009-01-02 2016-12-30   2014                0                0
+  14277     SLB                                            SCHLUMBERGER LTD 2009-01-02 2016-12-30   2014                0                0
+  14542    GOOG                                   GOOGLE INC / ALPHABET INC 2014-04-03 2016-12-30    693                0                0
+  17005     CVS                     C V S CAREMARK CORP / C V S HEALTH CORP 2009-01-02 2016-12-30   2014                0                0
+  17778     BRK                                  BERKSHIRE HATHAWAY INC DEL 2009-01-02 2016-12-30   2014                0                0
+  18411      SO                                                 SOUTHERN CO 2009-01-02 2016-12-30   2014                0                0
+  18542     CAT                                             CATERPILLAR INC 2009-01-02 2016-12-30   2014                0                0
+  19393     BMY                                     BRISTOL MYERS SQUIBB CO 2009-01-02 2016-12-30   2014                0                0
+  21776     EXC                                                 EXELON CORP 2009-01-02 2016-12-30   2014                0                0
+  21936     PFE                                                  PFIZER INC 2009-01-02 2016-12-30   2014                0                0
+  22111     JNJ                                           JOHNSON & JOHNSON 2009-01-02 2016-12-30   2014                0                0
+  22517     PPL                                                  P P L CORP 2009-01-02 2016-12-30   2014                0                0
+  22752     MRK                         MERCK & CO INC / MERCK & CO INC NEW 2009-01-02 2016-12-30   2014                0                0
+  23026      FE                                            FIRSTENERGY CORP 2009-01-02 2016-12-30   2014                0                0
+  27959     DUK                                        DUKE ENERGY CORP NEW 2009-01-02 2016-12-30   2014                0                0
+  35051     PLL                                                   PALL CORP 2009-01-02 2015-08-31   1677                1                0
+  39917      WY                                             WEYERHAEUSER CO 2009-01-02 2016-12-30   2014                0                0
+  49680     DHR                                                DANAHER CORP 2009-01-02 2016-12-30   2014                0                0
+  52337     THC                                       TENET HEALTHCARE CORP 2009-01-02 2016-12-30   2014                0                0
+  58683     LUV                                       SOUTHWEST AIRLINES CO 2009-01-02 2016-12-30   2014                0                0
+  59328    INTC                                                  INTEL CORP 2009-01-02 2016-12-30   2014                0                0
+  62092     TMO                                THERMO FISHER SCIENTIFIC INC 2009-01-02 2016-12-30   2014                0                0
+  65875      VZ                                  VERIZON COMMUNICATIONS INC 2009-01-02 2016-12-30   2014                0                0
+  66093       T                                                 A T & T INC 2009-01-02 2016-12-30   2014                0                0
+  66384     WDC                                        WESTERN DIGITAL CORP 2009-01-02 2016-12-30   2014                0                0
+  70578     ECL                                                  ECOLAB INC 2009-01-02 2016-12-30   2014                0                0
+  71271       Y                                           ALLEGHANY CORP DE 2009-01-02 2016-12-30   2014                0                0
+  71685     CHP                                      C & D TECHNOLOGIES INC 2009-01-02 2010-10-07    445                0                0
+  75819     VTR                                                  VENTAS INC 2009-01-02 2016-12-30   2014                0                0
+  76076    CSCO                                           CISCO SYSTEMS INC 2009-01-02 2016-12-30   2014                0                0
+  76712     AES                                                  A E S CORP 2009-01-02 2016-12-30   2014                0                0
+  77182    PRGO                                 PERRIGO CO / PERRIGO CO PLC 2009-01-02 2016-12-30   2014                0                0
+  77668    ESRX            EXPRESS SCRIPTS INC / EXPRESS SCRIPTS HOLDING CO 2009-01-02 2016-12-30   2014                0                0
+  77730     TSN                                             TYSON FOODS INC 2009-01-02 2016-12-30   2014                0                0
+  80191     ALB                                              ALBEMARLE CORP 2009-01-02 2016-12-30   2014                0                0
+  81481    DLTR                                             DOLLAR TREE INC 2009-01-02 2016-12-30   2014                0                0
+  83443     BRK                                  BERKSHIRE HATHAWAY INC DEL 2009-01-02 2016-12-30   2014                0                0
+  85913     MAR                              MARRIOTT INTERNATIONAL INC NEW 2009-01-02 2016-12-30   2014                0                0
+  86223     EPD                             ENTERPRISE PRODUCTS PARTNERS LP 2009-01-02 2016-12-30   2014                0                0
+  87378    CHTR                                  CHARTER COMMUNICATIONS INC 2009-01-02 2009-04-07     66                1                0
+  88284     CYH                                COMMUNITY HEALTH SYS INC NEW 2009-01-02 2016-12-30   2014                0                0
+  89269     CNC                                            CENTENE CORP DEL 2009-01-02 2016-12-30   2014                0                0
+  89617    EQIX                                                 EQUINIX INC 2009-01-02 2016-12-30   2014                0                0
+  90319    GOOG                                   GOOGLE INC / ALPHABET INC 2009-01-02 2016-12-30   2014                0                0
+  92655     UNH                                      UNITEDHEALTH GROUP INC 2009-01-02 2016-12-30   2014                0                0
+
+--- audit.candidates (53 rows)
+ deal_id acquirer_ticker                acquirer_name date_announcement ticker_match  permno                                                       names  name_similarity date_first  date_last  is_active  is_name_flagged
+       1            ABBV                   AbbVie Inc        2015-03-04        exact   13721                                                  ABBVIE INC             1.00 2013-01-02 2016-12-30       True            False
+       2             AES                     AES Corp        2011-04-20        exact   76712                                                  A E S CORP             1.00 2009-01-02 2016-12-30       True            False
+       3             ALB               Albemarle Corp        2014-07-15        exact   80191                                              ALBEMARLE CORP             1.00 2009-01-02 2016-12-30       True            False
+       4            AMGN                    Amgen Inc        2013-06-30        exact   14008                                                   AMGEN INC             1.00 2009-01-02 2016-12-30       True            False
+       5             BMY      Bristol-Myers Squibb Co        2012-06-29        exact   19393                                     BRISTOL MYERS SQUIBB CO             1.00 2009-01-02 2016-12-30       True            False
+       6           BRK.A       Berkshire Hathaway Inc        2011-03-14         root   17778                                  BERKSHIRE HATHAWAY INC DEL             1.00 2009-01-02 2016-12-30       True            False
+       6           BRK.A       Berkshire Hathaway Inc        2011-03-14         root   83443                                  BERKSHIRE HATHAWAY INC DEL             1.00 2009-01-02 2016-12-30       True            False
+       7             CAT              Caterpillar Inc        2010-11-15        exact   18542                                             CATERPILLAR INC             1.00 2009-01-02 2016-12-30       True            False
+       8            CHTR   Charter Communications Inc        2015-05-26        exact   12308 CHARTER COMMUNICATIONS INC / CHARTER COMMUNICATIONS INC NEW             1.00 2010-09-14 2016-12-30       True            False
+       8            CHTR   Charter Communications Inc        2015-05-26        exact   87378                                  CHARTER COMMUNICATIONS INC             1.00 2009-01-02 2009-04-07      False            False
+       9             CNC                 Centene Corp        2015-07-02        exact   89269                                            CENTENE CORP DEL             1.00 2009-01-02 2016-12-30       True            False
+      10            CSCO            Cisco Systems Inc        2012-03-15        exact   76076                                           CISCO SYSTEMS INC             1.00 2009-01-02 2016-12-30       True            False
+      11             CVS              CVS Health Corp        2015-05-21        exact   17005                     C V S CAREMARK CORP / C V S HEALTH CORP             0.55 2009-01-02 2016-12-30       True             True
+      12             CYH Community Health Systems Inc        2013-07-30        exact   88284                                COMMUNITY HEALTH SYS INC NEW             0.91 2009-01-02 2016-12-30       True            False
+      13            DELL                     Dell Inc        2015-10-12        exact   11081                                                    DELL INC             1.00 2009-01-02 2013-10-30      False            False
+      14             DHR                 Danaher Corp        2015-05-13        exact   49680                                                DANAHER CORP             1.00 2009-01-02 2016-12-30       True            False
+      15            DLTR              Dollar Tree Inc        2014-07-28        exact   81481                                             DOLLAR TREE INC             1.00 2009-01-02 2016-12-30       True            False
+      16             DUK             Duke Energy Corp        2011-01-10        exact   27959                                        DUKE ENERGY CORP NEW             1.00 2009-01-02 2016-12-30       True            False
+      17             ECL                   Ecolab Inc        2011-07-20        exact   70578                                                  ECOLAB INC             1.00 2009-01-02 2016-12-30       True            False
+      18             EPD Enterprise Products Partners        2010-09-07        exact   86223                             ENTERPRISE PRODUCTS PARTNERS LP             1.00 2009-01-02 2016-12-30       True            False
+      19            EQIX                  Equinix Inc        2015-05-07        exact   89617                                                 EQUINIX INC             1.00 2009-01-02 2016-12-30       True            False
+      20            ESRX          Express Scripts Inc        2011-07-21        exact   77668            EXPRESS SCRIPTS INC / EXPRESS SCRIPTS HOLDING CO             1.00 2009-01-02 2016-12-30       True            False
+      21             EXC                  Exelon Corp        2011-04-28        exact   21776                                                 EXELON CORP             1.00 2009-01-02 2016-12-30       True            False
+      22              FE             FirstEnergy Corp        2010-02-11        exact   23026                                            FIRSTENERGY CORP             1.00 2009-01-02 2016-12-30       True            False
+      23            GOOG                   Google Inc        2011-08-15        exact   14542                                   GOOGLE INC / ALPHABET INC             1.00 2014-04-03 2016-12-30      False            False
+      23            GOOG                   Google Inc        2011-08-15        exact   90319                                   GOOGLE INC / ALPHABET INC             1.00 2009-01-02 2016-12-30       True            False
+      24            INTC                   Intel Corp        2015-06-01        exact   59328                                                  INTEL CORP             1.00 2009-01-02 2016-12-30       True            False
+      25             JNJ            Johnson & Johnson        2011-04-18        exact   22111                                           JOHNSON & JOHNSON             1.00 2009-01-02 2016-12-30       True            False
+      26             KMI            Kinder Morgan Inc        2011-10-16        exact   12558                                           KINDER MORGAN INC             1.00 2011-02-11 2016-12-30       True            False
+      27             LUV        Southwest Airlines Co        2010-09-27        exact   58683                                       SOUTHWEST AIRLINES CO             1.00 2009-01-02 2016-12-30       True            False
+      28             MAR   Marriott International Inc        2015-11-16        exact   85913                              MARRIOTT INTERNATIONAL INC NEW             1.00 2009-01-02 2016-12-30       True            False
+      29            MPLX                      MPLX LP        2015-07-13        exact   13618                                                 M P L X L P             0.80 2012-10-26 2016-12-30       True            False
+      30             MRK               Merck & Co Inc        2014-12-08        exact   22752                         MERCK & CO INC / MERCK & CO INC NEW             1.00 2009-01-02 2016-12-30       True            False
+      31            MSFT               Microsoft Corp        2011-05-10        exact   10107                                              MICROSOFT CORP             1.00 2009-01-02 2016-12-30       True            False
+      32            NXPI        NXP Semiconductors NV        2015-03-02        exact   12084                                    N X P SEMICONDUCTORS N V             1.00 2010-08-06 2016-12-30       True            False
+      33            ORCL                  Oracle Corp        2014-06-23        exact   10104                                                 ORACLE CORP             1.00 2009-01-02 2016-12-30       True            False
+      34             PFE                   Pfizer Inc        2015-02-05        exact   21936                                                  PFIZER INC             1.00 2009-01-02 2016-12-30       True            False
+      35             PPL                     PPL Corp        2010-04-28        exact   22517                                                  P P L CORP             1.00 2009-01-02 2016-12-30       True            False
+      36            PRGO                   Perrigo Co        2013-07-29        exact   77182                                 PERRIGO CO / PERRIGO CO PLC             1.00 2009-01-02 2016-12-30       True            False
+      37             SLB             Schlumberger Ltd        2015-08-26        exact   14277                                            SCHLUMBERGER LTD             1.00 2009-01-02 2016-12-30       True            False
+      38             SLB             Schlumberger Ltd        2010-02-21        exact   14277                                            SCHLUMBERGER LTD             1.00 2009-01-02 2016-12-30       True            False
+      39              SO                  Southern Co        2015-08-24        exact   18411                                                 SOUTHERN CO             1.00 2009-01-02 2016-12-30       True            False
+      40               T                     AT&T Inc        2014-05-18        exact   66093                                                 A T & T INC             1.00 2009-01-02 2016-12-30       True            False
+      41             THC        Tenet Healthcare Corp        2013-06-24        exact   52337                                       TENET HEALTHCARE CORP             1.00 2009-01-02 2016-12-30       True            False
+      42             TMO Thermo Fisher Scientific Inc        2013-04-15        exact   62092                                THERMO FISHER SCIENTIFIC INC             1.00 2009-01-02 2016-12-30       True            False
+      43             TSN              Tyson Foods Inc        2014-05-29        exact   77730                                             TYSON FOODS INC             1.00 2009-01-02 2016-12-30       True            False
+      44             UNH       UnitedHealth Group Inc        2015-03-30        exact   92655                                      UNITEDHEALTH GROUP INC             1.00 2009-01-02 2016-12-30       True            False
+      45             VTR                   Ventas Inc        2011-02-28        exact   75819                                                  VENTAS INC             1.00 2009-01-02 2016-12-30       True            False
+      46              VZ   Verizon Communications Inc        2015-05-12        exact   65875                                  VERIZON COMMUNICATIONS INC             1.00 2009-01-02 2016-12-30       True            False
+      47             WDC         Western Digital Corp        2015-10-21        exact   66384                                        WESTERN DIGITAL CORP             1.00 2009-01-02 2016-12-30       True            False
+      48             WDC         Western Digital Corp        2011-03-07        exact   66384                                        WESTERN DIGITAL CORP             1.00 2009-01-02 2016-12-30       True            False
+      49              WY              Weyerhaeuser Co        2015-11-08        exact   39917                                             WEYERHAEUSER CO             1.00 2009-01-02 2016-12-30       True            False
+      50               Y               Alleghany Corp        2011-11-21        exact   71271                                           ALLEGHANY CORP DE             0.86 2009-01-02 2016-12-30       True            False
+
+--- audit.coverage (50 rows)
+ deal_id  permno acquirer_ticker date_announcement weekday_announcement  is_trading_day date_event_next  n_days_before  n_days_after  n_missing_in_window  return_market_event  return_market_near_max
+       1   13721            ABBV        2015-03-04            Wednesday            True      2015-03-04            545           462                    0              -0.0044                  0.0142
+       2   76712             AES        2011-04-20            Wednesday            True      2011-04-20            579          1434                    0               0.0135                  0.0135
+       3   80191             ALB        2014-07-15              Tuesday            True      2014-07-15           1391           622                    0              -0.0019                  0.0118
+       4   14008            AMGN        2013-06-30               Sunday           False      2013-07-01           1130           883                    0               0.0054                  0.0062
+       5   19393             BMY        2012-06-29               Friday            True      2012-06-29            880          1133                    0               0.0249                  0.0249
+       6   17778           BRK.A        2011-03-14               Monday            True      2011-03-14            552          1461                    0              -0.0060                  0.0195
+       6   83443           BRK.A        2011-03-14               Monday            True      2011-03-14            552          1461                    0              -0.0060                  0.0195
+       7   18542             CAT        2010-11-15               Monday            True      2010-11-15            471          1542                    0              -0.0012                  0.0162
+       8   12308            CHTR        2015-05-26              Tuesday            True      2015-05-26           1181           405                    0              -0.0103                  0.0103
+       9   89269             CNC        2015-07-02             Thursday            True      2015-07-02           1635           378                    0              -0.0003                  0.0069
+      10   76076            CSCO        2012-03-15             Thursday            True      2012-03-15            806          1207                    0               0.0060                  0.0181
+      11   17005             CVS        2015-05-21             Thursday            True      2015-05-21           1606           407                    0               0.0023                  0.0103
+      12   88284             CYH        2013-07-30              Tuesday            True      2013-07-30           1150           863                    0               0.0004                  0.0125
+      14   49680             DHR        2015-05-13            Wednesday            True      2015-05-13           1600           413                    0              -0.0003                  0.0108
+      15   81481            DLTR        2014-07-28               Monday            True      2014-07-28           1400           613                    0               0.0003                  0.0048
+      16   27959             DUK        2011-01-10               Monday            True      2011-01-10            509          1504                    0              -0.0014                  0.0090
+      17   70578             ECL        2011-07-20            Wednesday            True      2011-07-20            641          1372                    0              -0.0007                  0.0163
+      18   86223             EPD        2010-09-07              Tuesday            True      2010-09-07            422          1591                    0              -0.0115                  0.0132
+      19   89617            EQIX        2015-05-07             Thursday            True      2015-05-07           1596           417                    0               0.0038                  0.0135
+      20   77668            ESRX        2011-07-21             Thursday            True      2011-07-21            642          1371                    0               0.0135                  0.0163
+      21   21776             EXC        2011-04-28             Thursday            True      2011-04-28            584          1429                    0               0.0036                  0.0090
+      22   23026              FE        2010-02-11             Thursday            True      2010-02-11            279          1734                   21               0.0097                  0.0180
+      23   90319            GOOG        2011-08-15               Monday            True      2011-08-15            659          1354                    0               0.0218                  0.0463
+      24   59328            INTC        2015-06-01               Monday            True      2015-06-01           1612           401                    0               0.0021                  0.0063
+      25   22111             JNJ        2011-04-18               Monday            True      2011-04-18            577          1436                    0              -0.0110                  0.0135
+      26   12558             KMI        2011-10-16               Sunday           False      2011-10-17            171          1310                  129              -0.0194                  0.0204
+      27   58683             LUV        2010-09-27               Monday            True      2010-09-27            436          1577                    0              -0.0057                  0.0212
+      28   85913             MAR        2015-11-16               Monday            True      2015-11-16           1730           283                    0               0.0149                  0.0162
+      29   13618            MPLX        2015-07-13               Monday            True      2015-07-13            678           372                    0               0.0111                  0.0123
+      30   22752             MRK        2014-12-08               Monday            True      2014-12-08           1493           520                    0              -0.0073                  0.0164
+      31   10107            MSFT        2011-05-10              Tuesday            True      2011-05-10            592          1421                    0               0.0081                  0.0111
+      32   12084            NXPI        2015-03-02               Monday            True      2015-03-02           1148           464                    0               0.0061                  0.0061
+      33   10104            ORCL        2014-06-23               Monday            True      2014-06-23           1376           637                    0              -0.0001                  0.0064
+      34   21936             PFE        2015-02-05             Thursday            True      2015-02-05           1533           480                    0               0.0103                  0.0144
+      35   22517             PPL        2010-04-28            Wednesday            True      2010-04-28            331          1682                    0               0.0065                  0.0234
+      36   77182            PRGO        2013-07-29               Monday            True      2013-07-29           1149           864                    0              -0.0037                  0.0037
+      37   14277             SLB        2015-08-26            Wednesday            True      2015-08-26           1673           340                    0               0.0390                  0.0394
+      38   14277             SLB        2010-02-21               Sunday           False      2010-02-22            285          1728                   15              -0.0010                  0.0121
+      39   18411              SO        2015-08-24               Monday            True      2015-08-24           1671           342                    0              -0.0394                  0.0394
+      40   66093               T        2014-05-18               Sunday           False      2014-05-19           1352           661                    0               0.0038                  0.0094
+      41   52337             THC        2013-06-24               Monday            True      2013-06-24           1125           888                    0              -0.0121                  0.0250
+      42   62092             TMO        2013-04-15               Monday            True      2013-04-15           1076           937                    0              -0.0230                  0.0230
+      43   77730             TSN        2014-05-29             Thursday            True      2014-05-29           1359           654                    0               0.0054                  0.0060
+      44   92655             UNH        2015-03-30               Monday            True      2015-03-30           1569           444                    0               0.0122                  0.0122
+      45   75819             VTR        2011-02-28               Monday            True      2011-02-28            542          1471                    0               0.0056                  0.0157
+      46   65875              VZ        2015-05-12              Tuesday            True      2015-05-12           1599           414                    0              -0.0029                  0.0135
+      47   66384             WDC        2015-10-21            Wednesday            True      2015-10-21           1712           301                    0              -0.0058                  0.0166
+      48   66384             WDC        2011-03-07               Monday            True      2011-03-07            547          1466                    0              -0.0083                  0.0172
+      49   39917              WY        2015-11-08               Sunday           False      2015-11-09           1725           288                    0              -0.0098                  0.0098
+      50   71271               Y        2011-11-21               Monday            True      2011-11-21            728          1285                    0              -0.0186                  0.0221
+
+--- audit.events (99 rows)
+ permno ticker       date  price_previous      price  return_price  shares_ratio  value_ratio                                                 kind
+  12084   NXPI 2015-12-07       90.449997  86.250000     -0.046434      1.356696     1.293699             shares change, price not inversely moved
+  12308   CHTR 2016-06-08      220.800003 223.080002      0.010326      2.659663     2.687127             shares change, price not inversely moved
+  12558    KMI 2011-04-29       28.830000  28.580000     -0.008672      5.429632     5.382549             shares change, price not inversely moved
+  12558    KMI 2011-05-31       29.180000  29.290001      0.003770      1.186037     1.190508             shares change, price not inversely moved
+  12558    KMI 2011-10-31       29.100000  28.600000     -0.017182      0.843144     0.828657             shares change, price not inversely moved
+  12558    KMI 2012-02-29       35.259998  35.240002     -0.000567      0.899126     0.898617             shares change, price not inversely moved
+  12558    KMI 2012-09-28       35.660000  35.520000     -0.003926      1.142735     1.138249             shares change, price not inversely moved
+  12558    KMI 2012-11-30       34.220001  33.810001     -0.011981      1.138058     1.124422             shares change, price not inversely moved
+  12558    KMI 2013-03-28       38.369999  38.680000      0.008079      1.403233     1.414570             shares change, price not inversely moved
+  12558    KMI 2014-12-31       42.500000  42.310001     -0.004471      2.233887     2.223901             shares change, price not inversely moved
+  13618   MPLX 2014-12-31       70.760002  73.489998      0.038581      1.160251     1.205015             shares change, price not inversely moved
+  13618   MPLX 2015-11-30       41.049999  42.939999      0.046041      1.851723     1.936979             shares change, price not inversely moved
+  13618   MPLX 2015-12-31       37.310001  39.330002      0.054141      3.693031     3.892975             shares change, price not inversely moved
+  13618   MPLX 2016-02-03       29.120001  21.860001     -0.249313      1.000000     0.750687                               jump, shares unchanged
+  13618   MPLX 2016-05-31       32.529999  31.900000     -0.019367      1.116567     1.094943             shares change, price not inversely moved
+  14277    SLB 2010-08-30       55.759998  54.169998     -0.028515      1.145121     1.112468             shares change, price not inversely moved
+  14277    SLB 2016-04-29       79.779999  80.339996      0.007019      1.109465     1.117253             shares change, price not inversely moved
+  17005    CVS 2009-11-05       36.150002  28.870001     -0.201383      1.000000     0.798617                               jump, shares unchanged
+  19393    BMY 2010-01-29       24.100000  24.360001      0.010788      0.864064     0.873386             shares change, price not inversely moved
+  21776    EXC 2012-03-13       39.810001  39.599998     -0.005275      1.282899     1.276131             shares change, price not inversely moved
+  21936    PFE 2009-10-30       17.549999  17.030001     -0.029630      1.194625     1.159229             shares change, price not inversely moved
+  22517    PPL 2010-06-30       25.030001  24.950001     -0.003196      1.237960     1.234003             shares change, price not inversely moved
+  22517    PPL 2011-04-29       27.430000  27.430000      0.000000      1.191403     1.191403             shares change, price not inversely moved
+  22752    MRK 2009-11-30       36.290001  36.209999     -0.002205      1.448398     1.445205             shares change, price not inversely moved
+  23026     FE 2011-02-28       37.750000  38.299999      0.014570      1.371916     1.391904             shares change, price not inversely moved
+  27959    DUK 2012-07-03       23.280001  68.690002      1.950601      0.333333     0.983534 split-like (price moves inversely, value continuous)
+  27959    DUK 2012-07-31       68.070000  67.779999     -0.004260      1.578206     1.571482             shares change, price not inversely moved
+  39917     WY 2010-07-20       41.830002  15.940000     -0.618934      1.000000     0.381066                               jump, shares unchanged
+  39917     WY 2010-09-30       16.129999  15.760000     -0.022939      2.532453     2.474362             shares change, price not inversely moved
+  39917     WY 2016-02-29       25.590000  25.980000      0.015240      1.546361     1.569928             shares change, price not inversely moved
+  49680    DHR 2010-06-14       78.669998  39.660000     -0.495869      2.000000     1.008262 split-like (price moves inversely, value continuous)
+  49680    DHR 2016-07-05      102.320000  80.400002     -0.214230      1.000000     0.785770                               jump, shares unchanged
+  52337    THC 2009-04-21        1.420000   2.050000      0.443662      1.000000     1.443662                               jump, shares unchanged
+  52337    THC 2009-05-19        2.250000   2.770000      0.231111      1.000000     1.231111                               jump, shares unchanged
+  52337    THC 2010-12-10        4.290000   6.650000      0.550117      1.000000     1.550117                               jump, shares unchanged
+  52337    THC 2012-10-11        5.970000  24.090000      3.035176      0.250001     1.008799 split-like (price moves inversely, value continuous)
+  52337    THC 2016-11-09       20.270000  15.210000     -0.249630      1.000000     0.750370                               jump, shares unchanged
+  65875     VZ 2014-02-28       47.500000  47.580002      0.001684      1.446940     1.449377             shares change, price not inversely moved
+  66093      T 2015-07-31       34.799999  34.740002     -0.001724      1.183813     1.181772             shares change, price not inversely moved
+  66384    WDC 2012-05-31       32.230000  31.389999     -0.026063      1.106819     1.077972             shares change, price not inversely moved
+  66384    WDC 2012-07-26       32.470001  39.270000      0.209424      1.000000     1.209424                               jump, shares unchanged
+  66384    WDC 2016-05-12       36.740002  36.360001     -0.010343      1.208243     1.195746             shares change, price not inversely moved
+  70578    ECL 2011-12-02       55.619999  55.840000      0.003955      1.294251     1.299370             shares change, price not inversely moved
+  71271      Y 2012-03-30      331.140015 329.100006     -0.006161      1.979186     1.966993             shares change, price not inversely moved
+  71685    CHP 2009-03-16        1.150000   1.440000      0.252174      1.000000     1.252174                               jump, shares unchanged
+  71685    CHP 2009-03-23        1.090000   1.390000      0.275229      1.000000     1.275229                               jump, shares unchanged
+  71685    CHP 2009-03-24        1.390000   1.730000      0.244604      1.000000     1.244604                               jump, shares unchanged
+  71685    CHP 2009-03-26        1.480000   1.800000      0.216216      1.000000     1.216216                               jump, shares unchanged
+  71685    CHP 2009-05-11        1.890000   1.470000     -0.222222      1.000000     0.777778                               jump, shares unchanged
+  71685    CHP 2009-05-12        1.470000   1.930000      0.312925      1.000000     1.312925                               jump, shares unchanged
+  71685    CHP 2010-04-16        1.499500   1.920000      0.280427      1.000000     1.280427                               jump, shares unchanged
+  71685    CHP 2010-06-03        0.900000   1.140000      0.266667      1.000000     1.266667                               jump, shares unchanged
+  71685    CHP 2010-08-11        0.730000   0.580000     -0.205479      1.000000     0.794521                               jump, shares unchanged
+  71685    CHP 2010-09-15        0.300000   0.214000     -0.286667      1.000000     0.713333                               jump, shares unchanged
+  71685    CHP 2010-09-20        0.188000   0.237900      0.265426      1.000000     1.265426                               jump, shares unchanged
+  71685    CHP 2010-09-21        0.237900   0.300000      0.261034      1.000000     1.261034                               jump, shares unchanged
+  71685    CHP 2010-10-05        0.370000   0.275000     -0.256757      1.000000     0.743243                               jump, shares unchanged
+  75819    VTR 2011-05-31       55.459999  56.400002      0.016949      1.154127     1.173689             shares change, price not inversely moved
+  75819    VTR 2011-07-05       53.740002  53.830002      0.001675      1.529769     1.532331             shares change, price not inversely moved
+  75819    VTR 2015-01-30       80.949997  79.809998     -0.014083      1.119393     1.103629             shares change, price not inversely moved
+  76712    AES 2010-04-30       11.700000  11.540000     -0.013675      1.187364     1.171127             shares change, price not inversely moved
+  77182   PRGO 2009-02-03       29.090000  22.940001     -0.211413      1.000000     0.788587                               jump, shares unchanged
+  77182   PRGO 2013-12-31      153.110001 153.460007      0.002286      1.417593     1.420833             shares change, price not inversely moved
+  77668   ESRX 2010-06-08      103.370003  50.919998     -0.507401      2.000000     0.985199 split-like (price moves inversely, value continuous)
+  77668   ESRX 2012-04-02       54.180000  55.500000      0.024363      1.655569     1.695904             shares change, price not inversely moved
+  80191    ALB 2015-01-30       47.770000  48.259998      0.010257      1.437450     1.452194             shares change, price not inversely moved
+  81481   DLTR 2010-06-25       62.689999  42.009998     -0.329877      1.500006     1.005188 split-like (price moves inversely, value continuous)
+  81481   DLTR 2012-06-27      110.980003  53.480000     -0.518111      2.000000     0.963777 split-like (price moves inversely, value continuous)
+  81481   DLTR 2015-07-06       79.809998  80.080002      0.003383      1.138144     1.141994             shares change, price not inversely moved
+  83443    BRK 2010-01-21     3476.000000  72.720001     -0.979079     50.000000     1.046030 split-like (price moves inversely, value continuous)
+  83443    BRK 2010-03-31       81.599998  81.269997     -0.004044      1.211436     1.206537             shares change, price not inversely moved
+  85913    MAR 2016-09-30       67.099998  67.330002      0.003428      1.534984     1.540246             shares change, price not inversely moved
+  86223    EPD 2009-10-27       29.240000  29.309999      0.002394      1.272902     1.275949             shares change, price not inversely moved
+  86223    EPD 2010-11-23       42.740002  43.020000      0.006551      1.326606     1.335297             shares change, price not inversely moved
+  86223    EPD 2014-08-22       78.650002  39.380001     -0.499301      2.000000     1.001399 split-like (price moves inversely, value continuous)
+  87378   CHTR 2009-01-07        0.102200   0.170000      0.663405      1.000000     1.663405                               jump, shares unchanged
+  87378   CHTR 2009-01-08        0.170000   0.215000      0.264706      1.000000     1.264706                               jump, shares unchanged
+  87378   CHTR 2009-02-02        0.090000   0.070100     -0.221111      1.000000     0.778889                               jump, shares unchanged
+  87378   CHTR 2009-02-12        0.071500   0.037100     -0.481119      1.000000     0.518881                               jump, shares unchanged
+  87378   CHTR 2009-02-13        0.037100   0.029100     -0.215633      1.000000     0.784367                               jump, shares unchanged
+  87378   CHTR 2009-03-18        0.024500   0.053800      1.195918      1.000000     2.195918                               jump, shares unchanged
+  87378   CHTR 2009-03-24        0.046000   0.035200     -0.234783      1.000000     0.765217                               jump, shares unchanged
+  87378   CHTR 2009-03-31        0.026500   0.020800     -0.215094      1.000000     0.784906                               jump, shares unchanged
+  87378   CHTR 2009-04-02        0.023900   0.030000      0.255230      1.000000     1.255230                               jump, shares unchanged
+  87378   CHTR 2009-04-06        0.027900   0.020000     -0.283154      1.000000     0.716846                               jump, shares unchanged
+  88284    CYH 2011-04-11       40.299999  25.889999     -0.357568      1.000000     0.642432                               jump, shares unchanged
+  88284    CYH 2011-04-12       25.889999  31.480000      0.215913      1.000000     1.215913                               jump, shares unchanged
+  88284    CYH 2014-01-31       40.310001  41.410000      0.027288      1.193373     1.225938             shares change, price not inversely moved
+  88284    CYH 2015-10-22       40.549999  26.299999     -0.351418      1.000000     0.648582                               jump, shares unchanged
+  88284    CYH 2016-02-16       18.680000  14.560000     -0.220557      1.000000     0.779443                               jump, shares unchanged
+  88284    CYH 2016-10-27       10.030000   5.050000     -0.496510      1.000000     0.503490                               jump, shares unchanged
+  88284    CYH 2016-11-09        5.940000   4.660000     -0.215488      1.000000     0.784512                               jump, shares unchanged
+  89269    CNC 2012-06-11       35.470001  27.580000     -0.222442      1.000000     0.777558                               jump, shares unchanged
+  89269    CNC 2012-07-09       28.930000  34.759998      0.201521      1.000000     1.201521                               jump, shares unchanged
+  89269    CNC 2015-02-20      120.669998  59.849998     -0.504019      2.000000     0.991962 split-like (price moves inversely, value continuous)
+  89269    CNC 2016-03-31       62.459999  61.570000     -0.014249      1.397024     1.377118             shares change, price not inversely moved
+  89617   EQIX 2010-04-30      101.349998 100.650002     -0.006907      1.136788     1.128937             shares change, price not inversely moved
+  89617   EQIX 2010-10-06      105.089996  70.339996     -0.330669      1.000000     0.669331                               jump, shares unchanged
+  89617   EQIX 2016-01-29      300.220001 310.570007      0.034475      1.111514     1.149833             shares change, price not inversely moved
+
+--- audit.events_located (11 rows)
+ deal_id acquirer_ticker       date  day_event                                                 kind  return_price  shares_ratio
+       2             AES 2010-04-30       -246             shares change, price not inversely moved     -0.013675      1.187364
+       6           BRK.A 2010-01-21       -288 split-like (price moves inversely, value continuous)     -0.979079     50.000000
+       6           BRK.A 2010-03-31       -240             shares change, price not inversely moved     -0.004044      1.211436
+       9             CNC 2015-02-20        -92 split-like (price moves inversely, value continuous)     -0.504019      2.000000
+      18             EPD 2009-10-27       -216             shares change, price not inversely moved      0.002394      1.272902
+      20            ESRX 2010-06-08       -283 split-like (price moves inversely, value continuous)     -0.507401      2.000000
+      26             KMI 2011-04-29       -118             shares change, price not inversely moved     -0.008672      5.429632
+      26             KMI 2011-05-31        -97             shares change, price not inversely moved      0.003770      1.186037
+      26             KMI 2011-10-31         10             shares change, price not inversely moved     -0.017182      0.843144
+      29            MPLX 2014-12-31       -132             shares change, price not inversely moved      0.038581      1.160251
+      41             THC 2012-10-11       -173 split-like (price moves inversely, value continuous)      3.035176      0.250001
+
+--- audit.stale (50 rows)
+ deal_id acquirer_ticker  share_zero_returns  run_zero_max  is_stale
+       1            ABBV              0.0062             1     False
+       2             AES              0.0436             2     False
+       3             ALB              0.0093             1     False
+       4            AMGN              0.0000             0     False
+       5             BMY              0.0062             1     False
+       6           BRK.A              0.0000             0     False
+       6           BRK.A              0.0000             0     False
+       7             CAT              0.0000             0     False
+       8            CHTR              0.0031             1     False
+       9             CNC              0.0031             1     False
+      10            CSCO              0.0156             1     False
+      11             CVS              0.0062             1     False
+      12             CYH              0.0031             1     False
+      14             DHR              0.0031             1     False
+      15            DLTR              0.0000             0     False
+      16             DUK              0.0312             2     False
+      17             ECL              0.0125             1     False
+      18             EPD              0.0187             2     False
+      19            EQIX              0.0000             0     False
+      20            ESRX              0.0062             1     False
+      21             EXC              0.0093             1     False
+      22              FE              0.0033             1     False
+      23            GOOG              0.0000             0     False
+      24            INTC              0.0249             1     False
+      25             JNJ              0.0156             1     False
+      26             KMI              0.0312             1     False
+      27             LUV              0.0187             1     False
+      28             MAR              0.0093             1     False
+      29            MPLX              0.0125             1     False
+      30             MRK              0.0031             1     False
+      31            MSFT              0.0062             1     False
+      32            NXPI              0.0093             1     False
+      33            ORCL              0.0125             1     False
+      34             PFE              0.0187             2     False
+      35             PPL              0.0156             1     False
+      36            PRGO              0.0000             0     False
+      37             SLB              0.0031             1     False
+      38             SLB              0.0065             1     False
+      39              SO              0.0156             1     False
+      40               T              0.0093             1     False
+      41             THC              0.0218             1     False
+      42             TMO              0.0093             1     False
+      43             TSN              0.0156             1     False
+      44             UNH              0.0000             0     False
+      45             VTR              0.0031             1     False
+      46              VZ              0.0031             1     False
+      47             WDC              0.0031             1     False
+      48             WDC              0.0093             1     False
+      49              WY              0.0125             1     False
+      50               Y              0.0000             0     False
+
+--- audit.repeat (2 rows)
+ permno acquirer_ticker deal_ids  days_between  is_overlap
+  14277             SLB  37 / 38          1388       False
+  66384             WDC  47 / 48          1165       False
+
+--- audit.clustering (28 rows)
+deal_ids     tickers             dates_event  days_between
+ 22 / 38    FE / SLB 2010-02-11 / 2010-02-22             6
+ 45 / 48   VTR / WDC 2011-02-28 / 2011-03-07             5
+  45 / 6 VTR / BRK.A 2011-02-28 / 2011-03-14            10
+  48 / 6 WDC / BRK.A 2011-03-07 / 2011-03-14             5
+  25 / 2   JNJ / AES 2011-04-18 / 2011-04-20             2
+ 25 / 21   JNJ / EXC 2011-04-18 / 2011-04-28             7
+  2 / 21   AES / EXC 2011-04-20 / 2011-04-28             5
+ 21 / 31  EXC / MSFT 2011-04-28 / 2011-05-10             8
+ 17 / 20  ECL / ESRX 2011-07-20 / 2011-07-21             1
+  41 / 4  THC / AMGN 2013-06-24 / 2013-07-01             5
+ 36 / 12  PRGO / CYH 2013-07-29 / 2013-07-30             1
+ 40 / 43     T / TSN 2014-05-19 / 2014-05-29             7
+  3 / 15  ALB / DLTR 2014-07-15 / 2014-07-28             9
+  32 / 1 NXPI / ABBV 2015-03-02 / 2015-03-04             2
+ 19 / 46   EQIX / VZ 2015-05-07 / 2015-05-12             3
+ 19 / 14  EQIX / DHR 2015-05-07 / 2015-05-13             4
+ 19 / 11  EQIX / CVS 2015-05-07 / 2015-05-21            10
+ 46 / 14    VZ / DHR 2015-05-12 / 2015-05-13             1
+ 46 / 11    VZ / CVS 2015-05-12 / 2015-05-21             7
+  46 / 8   VZ / CHTR 2015-05-12 / 2015-05-26             9
+ 14 / 11   DHR / CVS 2015-05-13 / 2015-05-21             6
+  14 / 8  DHR / CHTR 2015-05-13 / 2015-05-26             8
+  11 / 8  CVS / CHTR 2015-05-21 / 2015-05-26             2
+ 11 / 24  CVS / INTC 2015-05-21 / 2015-06-01             6
+  8 / 24 CHTR / INTC 2015-05-26 / 2015-06-01             4
+  9 / 29  CNC / MPLX 2015-07-02 / 2015-07-13             6
+ 39 / 37    SO / SLB 2015-08-24 / 2015-08-26             2
+ 49 / 28    WY / MAR 2015-11-09 / 2015-11-16             5
+
+SAMPLE AND RETURNS (G2b): treatments D1 to D7 applied
+
+--- reconciliation (3 rows)
+                                         step  n_deals
+               Deals in the acquisitions file       50
+Without share prices on the announcement date       -1
+                                       Sample       49
+
+--- issues (10 rows)
+                                                                                    issue  n_deals                                                   treatment  effect_n
+              No share prices on the announcement date (Dell, prices end in October 2013)        1                                                    Excluded        -1
+                                 Two share classes of Berkshire Hathaway under one ticker        1                   Class A shares, as named in the deal file         0
+                                      Two price series under one ticker (Google, Charter)        2                     Series trading on the announcement date         0
+Stock splits in the price series (9 in total; deals with one inside an estimation window)        2                Split-day return adjusted by the split ratio         0
+                                                                 Announcement on a Sunday        5                       Event day set to the next trading day         0
+                           Short price history (Kinder Morgan, prices from February 2011)        1 Kept; 121 of 201 returns in the suggested estimation window         0
+                                Acquirer incorporated outside the US (NXP Semiconductors)        1                                                        Kept         0
+                            Missing prices and duplicate rows at the end of unused series        0                                              4 rows dropped         0
+                                                                 Prices exclude dividends       49                                      Stated as a limitation         0
+                                                  Time of day of the announcement unknown       49                                      Stated as a limitation         0
+
+--- matched (50 rows)
+ deal_id                acquirer_name acquirer_ticker                    target_name date_announcement  deal_value  permno                                                 name_series  name_similarity  is_included                          reason_excluded
+       1                   AbbVie Inc            ABBV              Pharmacyclics Inc        2015-03-04   20773.968   13721                                                  ABBVIE INC             1.00         True                                      NaN
+       2                     AES Corp             AES                        DPL Inc        2011-04-20    4708.630   76712                                                  A E S CORP             1.00         True                                      NaN
+       3               Albemarle Corp             ALB          Rockwood Holdings Inc        2014-07-15    6327.516   80191                                              ALBEMARLE CORP             1.00         True                                      NaN
+       4                    Amgen Inc            AMGN       Onyx Pharmaceuticals Inc        2013-06-30    9692.505   14008                                                   AMGEN INC             1.00         True                                      NaN
+       5      Bristol-Myers Squibb Co             BMY     Amylin Pharmaceuticals Inc        2012-06-29    7183.422   19393                                     BRISTOL MYERS SQUIBB CO             1.00         True                                      NaN
+       6       Berkshire Hathaway Inc           BRK.A                  Lubrizol Corp        2011-03-14    8793.282   17778                                  BERKSHIRE HATHAWAY INC DEL             1.00         True                                      NaN
+       7              Caterpillar Inc             CAT      Bucyrus International Inc        2010-11-15    7453.190   18542                                             CATERPILLAR INC             1.00         True                                      NaN
+       8   Charter Communications Inc            CHTR          Time Warner Cable Inc        2015-05-26   55637.581   12308 CHARTER COMMUNICATIONS INC / CHARTER COMMUNICATIONS INC NEW             1.00         True                                      NaN
+       9                 Centene Corp             CNC                 Health Net Inc        2015-07-02    6149.622   89269                                            CENTENE CORP DEL             1.00         True                                      NaN
+      10            Cisco Systems Inc            CSCO                  NDS Group Ltd        2012-03-15    5000.001   76076                                           CISCO SYSTEMS INC             1.00         True                                      NaN
+      11              CVS Health Corp             CVS                   Omnicare Inc        2015-05-21   14076.629   17005                     C V S CAREMARK CORP / C V S HEALTH CORP             0.55         True                                      NaN
+      12 Community Health Systems Inc             CYH    Health Management Assoc Inc        2013-07-30    7547.683   88284                                COMMUNITY HEALTH SYS INC NEW             0.91         True                                      NaN
+      13                     Dell Inc            DELL                       EMC Corp        2015-10-12   65999.778    <NA>                                                         NaN              NaN        False no share prices on the announcement date
+      14                 Danaher Corp             DHR                      Pall Corp        2015-05-13   13700.064   49680                                                DANAHER CORP             1.00         True                                      NaN
+      15              Dollar Tree Inc            DLTR       Family Dollar Stores Inc        2014-07-28    8528.838   81481                                             DOLLAR TREE INC             1.00         True                                      NaN
+      16             Duke Energy Corp             DUK            Progress Energy Inc        2011-01-10   25818.327   27959                                        DUKE ENERGY CORP NEW             1.00         True                                      NaN
+      17                   Ecolab Inc             ECL               Nalco Holding Co        2011-07-20    8111.839   70578                                                  ECOLAB INC             1.00         True                                      NaN
+      18 Enterprise Products Partners             EPD      Enterprise GP Holdings LP        2010-09-07    9000.547   86223                             ENTERPRISE PRODUCTS PARTNERS LP             1.00         True                                      NaN
+      19                  Equinix Inc            EQIX             Telecity Group PLC        2015-05-07    3773.255   89617                                                 EQUINIX INC             1.00         True                                      NaN
+      20          Express Scripts Inc            ESRX     Medco Health Solutions Inc        2011-07-21   29370.067   77668            EXPRESS SCRIPTS INC / EXPRESS SCRIPTS HOLDING CO             1.00         True                                      NaN
+      21                  Exelon Corp             EXC Constellation Energy Group Inc        2011-04-28    7840.105   21776                                                 EXELON CORP             1.00         True                                      NaN
+      22             FirstEnergy Corp              FE           Allegheny Energy Inc        2010-02-11    8503.235   23026                                            FIRSTENERGY CORP             1.00         True                                      NaN
+      23                   Google Inc            GOOG Motorola Mobility Holdings Inc        2011-08-15   12449.946   90319                                   GOOGLE INC / ALPHABET INC             1.00         True                                      NaN
+      24                   Intel Corp            INTC                    Altera Corp        2015-06-01   16299.310   59328                                                  INTEL CORP             1.00         True                                      NaN
+      25            Johnson & Johnson             JNJ                    Synthes Inc        2011-04-18   20097.788   22111                                           JOHNSON & JOHNSON             1.00         True                                      NaN
+      26            Kinder Morgan Inc             KMI                   El Paso Corp        2011-10-16   24002.090   12558                                           KINDER MORGAN INC             1.00         True                                      NaN
+      27        Southwest Airlines Co             LUV           AirTran Holdings Inc        2010-09-27    1041.688   58683                                       SOUTHWEST AIRLINES CO             1.00         True                                      NaN
+      28   Marriott International Inc             MAR      Starwood Hotels & Resorts        2015-11-16   13568.473   85913                              MARRIOTT INTERNATIONAL INC NEW             1.00         True                                      NaN
+      29                      MPLX LP            MPLX    MarkWest Energy Partners LP        2015-07-13   22296.402   13618                                                 M P L X L P             0.80         True                                      NaN
+      30               Merck & Co Inc             MRK     Cubist Pharmaceuticals Inc        2014-12-08    9347.548   22752                         MERCK & CO INC / MERCK & CO INC NEW             1.00         True                                      NaN
+      31               Microsoft Corp            MSFT              Skype Global Sarl        2011-05-10    8500.000   10107                                              MICROSOFT CORP             1.00         True                                      NaN
+      32        NXP Semiconductors NV            NXPI    Freescale Semiconductor Ltd        2015-03-02   11224.286   12084                                    N X P SEMICONDUCTORS N V             1.00         True                                      NaN
+      33                  Oracle Corp            ORCL             MICROS Systems Inc        2014-06-23    5327.700   10104                                                 ORACLE CORP             1.00         True                                      NaN
+      34                   Pfizer Inc             PFE                    Hospira Inc        2015-02-05   15820.238   21936                                                  PFIZER INC             1.00         True                                      NaN
+      35                     PPL Corp             PPL                    E.ON US LLC        2010-04-28    7625.000   22517                                                  P P L CORP             1.00         True                                      NaN
+      36                   Perrigo Co            PRGO                  Elan Corp PLC        2013-07-29    8537.994   77182                                 PERRIGO CO / PERRIGO CO PLC             1.00         True                                      NaN
+      37             Schlumberger Ltd             SLB     Cameron International Corp        2015-08-26   12766.346   14277                                            SCHLUMBERGER LTD             1.00         True                                      NaN
+      38             Schlumberger Ltd             SLB        Smith International Inc        2010-02-21   11041.610   14277                                            SCHLUMBERGER LTD             1.00         True                                      NaN
+      39                  Southern Co              SO              AGL Resources Inc        2015-08-24    7944.362   18411                                                 SOUTHERN CO             1.00         True                                      NaN
+      40                     AT&T Inc               T                    DirecTV Inc        2014-05-18   48082.294   66093                                                 A T & T INC             1.00         True                                      NaN
+      41        Tenet Healthcare Corp             THC    Vanguard Health Systems Inc        2013-06-24    4231.193   52337                                       TENET HEALTHCARE CORP             1.00         True                                      NaN
+      42 Thermo Fisher Scientific Inc             TMO         Life Technologies Corp        2013-04-15   15501.388   62092                                THERMO FISHER SCIENTIFIC INC             1.00         True                                      NaN
+      43              Tyson Foods Inc             TSN            Hillshire Brands Co        2014-05-29    7726.846   77730                                             TYSON FOODS INC             1.00         True                                      NaN
+      44       UnitedHealth Group Inc             UNH                 Catamaran Corp        2015-03-30   12827.924   92655                                      UNITEDHEALTH GROUP INC             1.00         True                                      NaN
+      45                   Ventas Inc             VTR   Nationwide Health Properties        2011-02-28    5793.481   75819                                                  VENTAS INC             1.00         True                                      NaN
+      46   Verizon Communications Inc              VZ                        AOL Inc        2015-05-12    4073.845   65875                                  VERIZON COMMUNICATIONS INC             1.00         True                                      NaN
+      47         Western Digital Corp             WDC                   SanDisk Corp        2015-10-21   16124.130   66384                                        WESTERN DIGITAL CORP             1.00         True                                      NaN
+      48         Western Digital Corp             WDC        Viviti Technologies Ltd        2011-03-07    4830.500   66384                                        WESTERN DIGITAL CORP             1.00         True                                      NaN
+      49              Weyerhaeuser Co              WY       Plum Creek Timber Co Inc        2015-11-08    8462.398   39917                                             WEYERHAEUSER CO             1.00         True                                      NaN
+      50               Alleghany Corp               Y     Transatlantic Holdings Inc        2011-11-21    3685.583   71271                                           ALLEGHANY CORP DE             0.86         True                                      NaN
+
+--- sample (49 rows)
+ deal_id                acquirer_name acquirer_ticker                    target_name date_announcement  deal_value  permno                                                 name_series  name_similarity  is_included reason_excluded date_event  is_shifted
+       1                   AbbVie Inc            ABBV              Pharmacyclics Inc        2015-03-04   20773.968   13721                                                  ABBVIE INC             1.00         True             NaN 2015-03-04       False
+       2                     AES Corp             AES                        DPL Inc        2011-04-20    4708.630   76712                                                  A E S CORP             1.00         True             NaN 2011-04-20       False
+       3               Albemarle Corp             ALB          Rockwood Holdings Inc        2014-07-15    6327.516   80191                                              ALBEMARLE CORP             1.00         True             NaN 2014-07-15       False
+       4                    Amgen Inc            AMGN       Onyx Pharmaceuticals Inc        2013-06-30    9692.505   14008                                                   AMGEN INC             1.00         True             NaN 2013-07-01        True
+       5      Bristol-Myers Squibb Co             BMY     Amylin Pharmaceuticals Inc        2012-06-29    7183.422   19393                                     BRISTOL MYERS SQUIBB CO             1.00         True             NaN 2012-06-29       False
+       6       Berkshire Hathaway Inc           BRK.A                  Lubrizol Corp        2011-03-14    8793.282   17778                                  BERKSHIRE HATHAWAY INC DEL             1.00         True             NaN 2011-03-14       False
+       7              Caterpillar Inc             CAT      Bucyrus International Inc        2010-11-15    7453.190   18542                                             CATERPILLAR INC             1.00         True             NaN 2010-11-15       False
+       8   Charter Communications Inc            CHTR          Time Warner Cable Inc        2015-05-26   55637.581   12308 CHARTER COMMUNICATIONS INC / CHARTER COMMUNICATIONS INC NEW             1.00         True             NaN 2015-05-26       False
+       9                 Centene Corp             CNC                 Health Net Inc        2015-07-02    6149.622   89269                                            CENTENE CORP DEL             1.00         True             NaN 2015-07-02       False
+      10            Cisco Systems Inc            CSCO                  NDS Group Ltd        2012-03-15    5000.001   76076                                           CISCO SYSTEMS INC             1.00         True             NaN 2012-03-15       False
+      11              CVS Health Corp             CVS                   Omnicare Inc        2015-05-21   14076.629   17005                     C V S CAREMARK CORP / C V S HEALTH CORP             0.55         True             NaN 2015-05-21       False
+      12 Community Health Systems Inc             CYH    Health Management Assoc Inc        2013-07-30    7547.683   88284                                COMMUNITY HEALTH SYS INC NEW             0.91         True             NaN 2013-07-30       False
+      14                 Danaher Corp             DHR                      Pall Corp        2015-05-13   13700.064   49680                                                DANAHER CORP             1.00         True             NaN 2015-05-13       False
+      15              Dollar Tree Inc            DLTR       Family Dollar Stores Inc        2014-07-28    8528.838   81481                                             DOLLAR TREE INC             1.00         True             NaN 2014-07-28       False
+      16             Duke Energy Corp             DUK            Progress Energy Inc        2011-01-10   25818.327   27959                                        DUKE ENERGY CORP NEW             1.00         True             NaN 2011-01-10       False
+      17                   Ecolab Inc             ECL               Nalco Holding Co        2011-07-20    8111.839   70578                                                  ECOLAB INC             1.00         True             NaN 2011-07-20       False
+      18 Enterprise Products Partners             EPD      Enterprise GP Holdings LP        2010-09-07    9000.547   86223                             ENTERPRISE PRODUCTS PARTNERS LP             1.00         True             NaN 2010-09-07       False
+      19                  Equinix Inc            EQIX             Telecity Group PLC        2015-05-07    3773.255   89617                                                 EQUINIX INC             1.00         True             NaN 2015-05-07       False
+      20          Express Scripts Inc            ESRX     Medco Health Solutions Inc        2011-07-21   29370.067   77668            EXPRESS SCRIPTS INC / EXPRESS SCRIPTS HOLDING CO             1.00         True             NaN 2011-07-21       False
+      21                  Exelon Corp             EXC Constellation Energy Group Inc        2011-04-28    7840.105   21776                                                 EXELON CORP             1.00         True             NaN 2011-04-28       False
+      22             FirstEnergy Corp              FE           Allegheny Energy Inc        2010-02-11    8503.235   23026                                            FIRSTENERGY CORP             1.00         True             NaN 2010-02-11       False
+      23                   Google Inc            GOOG Motorola Mobility Holdings Inc        2011-08-15   12449.946   90319                                   GOOGLE INC / ALPHABET INC             1.00         True             NaN 2011-08-15       False
+      24                   Intel Corp            INTC                    Altera Corp        2015-06-01   16299.310   59328                                                  INTEL CORP             1.00         True             NaN 2015-06-01       False
+      25            Johnson & Johnson             JNJ                    Synthes Inc        2011-04-18   20097.788   22111                                           JOHNSON & JOHNSON             1.00         True             NaN 2011-04-18       False
+      26            Kinder Morgan Inc             KMI                   El Paso Corp        2011-10-16   24002.090   12558                                           KINDER MORGAN INC             1.00         True             NaN 2011-10-17        True
+      27        Southwest Airlines Co             LUV           AirTran Holdings Inc        2010-09-27    1041.688   58683                                       SOUTHWEST AIRLINES CO             1.00         True             NaN 2010-09-27       False
+      28   Marriott International Inc             MAR      Starwood Hotels & Resorts        2015-11-16   13568.473   85913                              MARRIOTT INTERNATIONAL INC NEW             1.00         True             NaN 2015-11-16       False
+      29                      MPLX LP            MPLX    MarkWest Energy Partners LP        2015-07-13   22296.402   13618                                                 M P L X L P             0.80         True             NaN 2015-07-13       False
+      30               Merck & Co Inc             MRK     Cubist Pharmaceuticals Inc        2014-12-08    9347.548   22752                         MERCK & CO INC / MERCK & CO INC NEW             1.00         True             NaN 2014-12-08       False
+      31               Microsoft Corp            MSFT              Skype Global Sarl        2011-05-10    8500.000   10107                                              MICROSOFT CORP             1.00         True             NaN 2011-05-10       False
+      32        NXP Semiconductors NV            NXPI    Freescale Semiconductor Ltd        2015-03-02   11224.286   12084                                    N X P SEMICONDUCTORS N V             1.00         True             NaN 2015-03-02       False
+      33                  Oracle Corp            ORCL             MICROS Systems Inc        2014-06-23    5327.700   10104                                                 ORACLE CORP             1.00         True             NaN 2014-06-23       False
+      34                   Pfizer Inc             PFE                    Hospira Inc        2015-02-05   15820.238   21936                                                  PFIZER INC             1.00         True             NaN 2015-02-05       False
+      35                     PPL Corp             PPL                    E.ON US LLC        2010-04-28    7625.000   22517                                                  P P L CORP             1.00         True             NaN 2010-04-28       False
+      36                   Perrigo Co            PRGO                  Elan Corp PLC        2013-07-29    8537.994   77182                                 PERRIGO CO / PERRIGO CO PLC             1.00         True             NaN 2013-07-29       False
+      37             Schlumberger Ltd             SLB     Cameron International Corp        2015-08-26   12766.346   14277                                            SCHLUMBERGER LTD             1.00         True             NaN 2015-08-26       False
+      38             Schlumberger Ltd             SLB        Smith International Inc        2010-02-21   11041.610   14277                                            SCHLUMBERGER LTD             1.00         True             NaN 2010-02-22        True
+      39                  Southern Co              SO              AGL Resources Inc        2015-08-24    7944.362   18411                                                 SOUTHERN CO             1.00         True             NaN 2015-08-24       False
+      40                     AT&T Inc               T                    DirecTV Inc        2014-05-18   48082.294   66093                                                 A T & T INC             1.00         True             NaN 2014-05-19        True
+      41        Tenet Healthcare Corp             THC    Vanguard Health Systems Inc        2013-06-24    4231.193   52337                                       TENET HEALTHCARE CORP             1.00         True             NaN 2013-06-24       False
+      42 Thermo Fisher Scientific Inc             TMO         Life Technologies Corp        2013-04-15   15501.388   62092                                THERMO FISHER SCIENTIFIC INC             1.00         True             NaN 2013-04-15       False
+      43              Tyson Foods Inc             TSN            Hillshire Brands Co        2014-05-29    7726.846   77730                                             TYSON FOODS INC             1.00         True             NaN 2014-05-29       False
+      44       UnitedHealth Group Inc             UNH                 Catamaran Corp        2015-03-30   12827.924   92655                                      UNITEDHEALTH GROUP INC             1.00         True             NaN 2015-03-30       False
+      45                   Ventas Inc             VTR   Nationwide Health Properties        2011-02-28    5793.481   75819                                                  VENTAS INC             1.00         True             NaN 2011-02-28       False
+      46   Verizon Communications Inc              VZ                        AOL Inc        2015-05-12    4073.845   65875                                  VERIZON COMMUNICATIONS INC             1.00         True             NaN 2015-05-12       False
+      47         Western Digital Corp             WDC                   SanDisk Corp        2015-10-21   16124.130   66384                                        WESTERN DIGITAL CORP             1.00         True             NaN 2015-10-21       False
+      48         Western Digital Corp             WDC        Viviti Technologies Ltd        2011-03-07    4830.500   66384                                        WESTERN DIGITAL CORP             1.00         True             NaN 2011-03-07       False
+      49              Weyerhaeuser Co              WY       Plum Creek Timber Co Inc        2015-11-08    8462.398   39917                                             WEYERHAEUSER CO             1.00         True             NaN 2015-11-09        True
+      50               Alleghany Corp               Y     Transatlantic Holdings Inc        2011-11-21    3685.583   71271                                           ALLEGHANY CORP DE             0.86         True             NaN 2011-11-21       False
+
+--- panel_check.coverage (49 rows)
+ deal_id  n_returns_before  n_returns_estimation_brief  n_returns_event_widest acquirer_ticker
+       1               300                         201                      41            ABBV
+       2               300                         201                      41             AES
+       3               300                         201                      41             ALB
+       4               300                         201                      41            AMGN
+       5               300                         201                      41             BMY
+       6               300                         201                      41           BRK.A
+       7               300                         201                      41             CAT
+       8               300                         201                      41            CHTR
+       9               300                         201                      41             CNC
+      10               300                         201                      41            CSCO
+      11               300                         201                      41             CVS
+      12               300                         201                      41             CYH
+      14               300                         201                      41             DHR
+      15               300                         201                      41            DLTR
+      16               300                         201                      41             DUK
+      17               300                         201                      41             ECL
+      18               300                         201                      41             EPD
+      19               300                         201                      41            EQIX
+      20               300                         201                      41            ESRX
+      21               300                         201                      41             EXC
+      22               278                         201                      41              FE
+      23               300                         201                      41            GOOG
+      24               300                         201                      41            INTC
+      25               300                         201                      41             JNJ
+      26               170                         121                      41             KMI
+      27               300                         201                      41             LUV
+      28               300                         201                      41             MAR
+      29               300                         201                      41            MPLX
+      30               300                         201                      41             MRK
+      31               300                         201                      41            MSFT
+      32               300                         201                      41            NXPI
+      33               300                         201                      41            ORCL
+      34               300                         201                      41             PFE
+      35               300                         201                      41             PPL
+      36               300                         201                      41            PRGO
+      37               300                         201                      41             SLB
+      38               284                         201                      41             SLB
+      39               300                         201                      41              SO
+      40               300                         201                      41               T
+      41               300                         201                      41             THC
+      42               300                         201                      41             TMO
+      43               300                         201                      41             TSN
+      44               300                         201                      41             UNH
+      45               300                         201                      41             VTR
+      46               300                         201                      41              VZ
+      47               300                         201                      41             WDC
+      48               300                         201                      41             WDC
+      49               300                         201                      41              WY
+      50               300                         201                      41               Y
+
+--- panel_check.splits (3 rows)
+ deal_id  permno  day_event       date  return_stock  return_market  split_ratio
+       9   89269        -92 2015-02-20     -0.008038       0.006126         2.00
+      20   77668       -283 2010-06-08     -0.014801       0.010976         2.00
+      41   52337       -173 2012-10-11      0.008794       0.000195         0.25
+
+--- panel_check.jumps (0 rows)
+Empty DataFrame
+Columns: [deal_id, permno, day_event, date, return_stock, return_market, split_ratio]
+Index: []
+
+panel: 15,693 rows, days 300 before to 20 after
+every deal has all returns in the widest event window (-20, 20): yes
+
+EVENT STUDY (G4): baseline specification of vault note 22
+market model on days (-250, -50), minimum 100 returns; deals below the minimum: 0
+betas significant at 5%: 49 of 49; alphas significant at 5%: 4; all betas between 0 and 3: True
+
+--- models (per deal OLS output) (49 rows)
+ deal_id  n_estimation     alpha     beta   t_alpha    t_beta  p_alpha   p_beta       r2   r2_adj  sigma_residual  is_estimated
+       1           201  0.000765 1.435459  0.898148 11.833807 0.370192 0.000000 0.413047 0.410097        0.012011          True
+       2           201 -0.000422 1.504367 -0.415074 17.472831 0.678535 0.000000 0.605393 0.603411        0.014361          True
+       3           201 -0.000025 0.566959 -0.035318  5.389851 0.971862 0.000000 0.127386 0.123001        0.010064          True
+       4           201  0.001549 0.921617  1.994183  9.136903 0.047497 0.000000 0.295533 0.291993        0.010923          True
+       5           201  0.000688 0.567584  1.086715 14.053242 0.278477 0.000000 0.498100 0.495578        0.008946          True
+       6           201 -0.000532 0.920729 -0.971713 19.747685 0.332373 0.000000 0.662123 0.660425        0.007741          True
+       7           201  0.000892 1.477711  1.066506 21.330598 0.287487 0.000000 0.695716 0.694187        0.011832          True
+       8           201  0.001106 1.216945  1.207416 10.027560 0.228705 0.000000 0.335675 0.332336        0.012932          True
+       9           201  0.002627 1.005784  2.606877  7.841588 0.009829 0.000000 0.236057 0.232218        0.014241          True
+      10           201  0.000546 1.070234  0.541439 16.792090 0.588810 0.000000 0.586256 0.584177        0.014270          True
+      11           201  0.001086 0.792651  2.289336 12.530034 0.023109 0.000000 0.441014 0.438205        0.006698          True
+      12           201  0.002024 1.110477  1.664185  6.630963 0.097649 0.000000 0.180968 0.176852        0.017051          True
+      14           201  0.000191 1.023978  0.404137 16.038450 0.686546 0.000000 0.563818 0.561626        0.006660          True
+      15           201 -0.000546 0.770290 -0.820960  7.973518 0.412651 0.000000 0.242127 0.238319        0.009371          True
+      16           201  0.000192 0.548129  0.368235 12.766566 0.713089 0.000000 0.450254 0.447491        0.007364          True
+      17           201 -0.000320 0.737966 -0.460607  8.864896 0.645584 0.000000 0.283106 0.279504        0.009759          True
+      18           201  0.001211 0.762717  1.483159 10.899625 0.139614 0.000000 0.373824 0.370677        0.011538          True
+      19           201  0.000340 1.154618  0.429474 10.803260 0.668043 0.000000 0.369676 0.366508        0.011167          True
+      20           201  0.000721 0.948336  0.828385  9.102747 0.408445 0.000000 0.293976 0.290428        0.012213          True
+      21           201 -0.000612 0.634774 -0.969138 11.656950 0.333653 0.000000 0.405765 0.402779        0.008915          True
+      22           201 -0.001778 0.711371 -1.602719 10.864428 0.110583 0.000000 0.372311 0.369156        0.015629          True
+      23           201 -0.000491 1.031645 -0.535433  9.236968 0.592948 0.000000 0.300088 0.296571        0.012886          True
+      24           201  0.000239 1.129822  0.239747  8.665377 0.810773 0.000000 0.273958 0.270309        0.014089          True
+      25           201 -0.000549 0.467734 -1.185813 11.928110 0.237110 0.000000 0.416901 0.413971        0.006541          True
+      26           121 -0.001016 0.513730 -1.087278  5.406735 0.279111 0.000000 0.197209 0.190462        0.010199          True
+      27           201  0.001061 1.070157  0.868356 10.630039 0.386245 0.000000 0.362175 0.358970        0.017275          True
+      28           201 -0.000097 1.084807 -0.130254 13.694533 0.896497 0.000000 0.485176 0.482589        0.010539          True
+      29           201  0.001095 0.933117  0.661328  4.432844 0.509167 0.000015 0.089870 0.085297        0.023397          True
+      30           201  0.000593 0.769914  0.837473  7.030985 0.403331 0.000000 0.198985 0.194960        0.009987          True
+      31           201 -0.001027 0.910888 -1.425245 13.661755 0.155653 0.000000 0.483979 0.481386        0.010169          True
+      32           201  0.000878 1.876348  0.709386 10.224097 0.478916 0.000000 0.344386 0.341091        0.017484          True
+      33           201  0.000632 1.041570  0.917436 10.371675 0.360025 0.000000 0.350886 0.347624        0.009684          True
+      34           201 -0.000685 0.862527 -1.217267 10.180342 0.224944 0.000000 0.342452 0.339147        0.007905          True
+      35           201 -0.000830 0.808740 -0.796019  9.249244 0.426969 0.000000 0.300647 0.297132        0.014676          True
+      36           201 -0.000348 0.677048 -0.419960  5.999185 0.674968 0.000000 0.153156 0.148901        0.011622          True
+      37           201 -0.001232 1.183140 -1.234556  9.320530 0.218451 0.000000 0.303885 0.300387        0.014105          True
+      38           201  0.000086 1.471087  0.067770 19.166766 0.946037 0.000000 0.648636 0.646871        0.017720          True
+      39           201 -0.000245 0.416214 -0.365667  4.877160 0.715002 0.000002 0.106769 0.102280        0.009462          True
+      40           201 -0.001101 0.774522 -1.918223  9.698666 0.056514 0.000000 0.320968 0.317556        0.008088          True
+      41           201  0.003076 1.260411  1.895105  5.815741 0.059528 0.000000 0.145273 0.140978        0.022774          True
+      42           201  0.000981 1.108821  1.247861 11.694682 0.213548 0.000000 0.407325 0.404346        0.011102          True
+      43           201  0.002163 0.742987  2.163450  5.377078 0.031698 0.000000 0.126860 0.122472        0.014080          True
+      44           201  0.000922 1.052036  1.426289 11.833331 0.155352 0.000000 0.413027 0.410078        0.009135          True
+      45           201 -0.000061 1.205344 -0.079639 18.604264 0.936605 0.000000 0.634942 0.633107        0.010794          True
+      46           201 -0.000145 0.611550 -0.263353  8.236612 0.792551 0.000000 0.254240 0.250492        0.007745          True
+      47           201 -0.000693 1.183113 -0.646166  8.327884 0.518916 0.000000 0.258441 0.254715        0.015139          True
+      48           201 -0.001126 1.387943 -0.782057 11.343467 0.435111 0.000000 0.392690 0.389638        0.020341          True
+      49           201 -0.000854 0.761238 -1.302251 10.451191 0.194336 0.000000 0.354373 0.351128        0.009272          True
+      50           201 -0.000164 0.933215 -0.239215 17.437157 0.811185 0.000000 0.604417 0.602429        0.009679          True
+
+--- models_summary (3 rows)
+         statistic     mean   median       sd       min       q25      q75      max
+             alpha 0.000220 0.000086 0.001033 -0.001778 -0.000546 0.000892 0.003076
+              beta 0.962293 0.933215 0.306225  0.416214  0.761238 1.129822 1.876348
+adjusted R-squared 0.358038 0.347624 0.156270  0.085297  0.254715 0.438205 0.694187
+
+--- tests (3 rows)
+  window  n_deals      caar    ci_low  ci_high  caar_detectable  car_median  share_positive   t_cross  p_cross  z_series  p_series   p_sign  p_wilcoxon
+   day 0       49 -0.003098 -0.018990 0.012793         0.022603   -0.001666        0.469388 -0.392023 0.696777 -1.713903  0.086546 0.775450    0.429522
+-1 to +1       49 -0.009923 -0.028636 0.008789         0.026615   -0.016369        0.387755 -1.066287 0.291628 -3.169154  0.001529 0.152408    0.092926
+-2 to +2       49 -0.011183 -0.030834 0.008469         0.027951   -0.011779        0.387755 -1.144176 0.258225 -2.766375  0.005668 0.152408    0.177688
+
+--- path (21 rows)
+ day_event       aar  n_deals   t_cross      caar
+       -10 -0.000025       49 -0.016728 -0.000025
+        -9  0.000143       49  0.101340  0.000118
+        -8  0.002251       49  1.431654  0.002369
+        -7 -0.003451       49 -1.412886 -0.001082
+        -6 -0.002264       49 -1.600135 -0.003346
+        -5  0.001131       49  0.500974 -0.002215
+        -4 -0.002498       49 -1.707655 -0.004713
+        -3  0.000744       49  0.496309 -0.003969
+        -2  0.002528       49  1.532609 -0.001441
+        -1 -0.001751       49 -0.675196 -0.003192
+         0 -0.003098       49 -0.392023 -0.006290
+         1 -0.005074       49 -1.672193 -0.011364
+         2 -0.003788       49 -1.851889 -0.015152
+         3 -0.001415       49 -0.715402 -0.016567
+         4 -0.001163       49 -0.694423 -0.017730
+         5 -0.000522       49 -0.329799 -0.018253
+         6  0.000593       49  0.323222 -0.017660
+         7 -0.003640       49 -1.671824 -0.021300
+         8  0.000722       49  0.356948 -0.020578
+         9  0.002347       49  1.239984 -0.018231
+        10 -0.002808       49 -1.910337 -0.021039
+
+--- deals (CARs per deal) (49 rows)
+ deal_id                acquirer_name acquirer_ticker date_announcement date_event  n_estimation     alpha     beta   t_alpha    t_beta  p_alpha   p_beta       r2   r2_adj  sigma_residual  is_estimated  car day 0  car -1 to +1  car -2 to +2
+       1                   AbbVie Inc            ABBV        2015-03-04 2015-03-04           201  0.000765 1.435459  0.898148 11.833807 0.370192 0.000000 0.413047 0.410097        0.012011          True   0.016437     -0.050767     -0.062860
+       2                     AES Corp             AES        2011-04-20 2011-04-20           201 -0.000422 1.504367 -0.415074 17.472831 0.678535 0.000000 0.605393 0.603411        0.014361          True   0.012969      0.002558     -0.010234
+       3               Albemarle Corp             ALB        2014-07-15 2014-07-15           201 -0.000025 0.566959 -0.035318  5.389851 0.971862 0.000000 0.127386 0.123001        0.010064          True  -0.034544     -0.044719     -0.027995
+       4                    Amgen Inc            AMGN        2013-06-30 2013-07-01           201  0.001549 0.921617  1.994183  9.136903 0.047497 0.000000 0.295533 0.291993        0.010923          True  -0.018388     -0.035032     -0.053330
+       5      Bristol-Myers Squibb Co             BMY        2012-06-29 2012-06-29           201  0.000688 0.567584  1.086715 14.053242 0.278477 0.000000 0.498100 0.495578        0.008946          True   0.009969      0.010892     -0.014231
+       6       Berkshire Hathaway Inc           BRK.A        2011-03-14 2011-03-14           201 -0.000532 0.920729 -0.971713 19.747685 0.332373 0.000000 0.662123 0.660425        0.007741          True  -0.006398     -0.021264     -0.011779
+       7              Caterpillar Inc             CAT        2010-11-15 2010-11-15           201  0.000892 1.477711  1.066506 21.330598 0.287487 0.000000 0.695716 0.694187        0.011832          True   0.010532      0.015440      0.029322
+       8   Charter Communications Inc            CHTR        2015-05-26 2015-05-26           201  0.001106 1.216945  1.207416 10.027560 0.228705 0.000000 0.335675 0.332336        0.012932          True   0.036788     -0.000949     -0.005460
+       9                 Centene Corp             CNC        2015-07-02 2015-07-02           201  0.002627 1.005784  2.606877  7.841588 0.009829 0.000000 0.236057 0.232218        0.014241          True  -0.082169     -0.146092     -0.155814
+      10            Cisco Systems Inc            CSCO        2012-03-15 2012-03-15           201  0.000546 1.070234  0.541439 16.792090 0.588810 0.000000 0.586256 0.584177        0.014270          True  -0.021045     -0.017265     -0.016857
+      11              CVS Health Corp             CVS        2015-05-21 2015-05-21           201  0.001086 0.792651  2.289336 12.530034 0.023109 0.000000 0.441014 0.438205        0.006698          True   0.020958      0.013540      0.008274
+      12 Community Health Systems Inc             CYH        2013-07-30 2013-07-30           201  0.002024 1.110477  1.664185  6.630963 0.097649 0.000000 0.180968 0.176852        0.017051          True  -0.037374      0.032378      0.044351
+      14                 Danaher Corp             DHR        2015-05-13 2015-05-13           201  0.000191 1.023978  0.404137 16.038450 0.686546 0.000000 0.563818 0.561626        0.006660          True   0.015819      0.042230      0.024856
+      15              Dollar Tree Inc            DLTR        2014-07-28 2014-07-28           201 -0.000546 0.770290 -0.820960  7.973518 0.412651 0.000000 0.242127 0.238319        0.009371          True   0.012312     -0.000495      0.028091
+      16             Duke Energy Corp             DUK        2011-01-10 2011-01-10           201  0.000192 0.548129  0.368235 12.766566 0.713089 0.000000 0.450254 0.447491        0.007364          True  -0.011242     -0.006425     -0.008302
+      17                   Ecolab Inc             ECL        2011-07-20 2011-07-20           201 -0.000320 0.737966 -0.460607  8.864896 0.645584 0.000000 0.283106 0.279504        0.009759          True  -0.072844     -0.050492     -0.060083
+      18 Enterprise Products Partners             EPD        2010-09-07 2010-09-07           201  0.001211 0.762717  1.483159 10.899625 0.139614 0.000000 0.373824 0.370677        0.011538          True  -0.000784     -0.017396     -0.008910
+      19                  Equinix Inc            EQIX        2015-05-07 2015-05-07           201  0.000340 1.154618  0.429474 10.803260 0.668043 0.000000 0.369676 0.366508        0.011167          True   0.009705      0.025541      0.020047
+      20          Express Scripts Inc            ESRX        2011-07-21 2011-07-21           201  0.000721 0.948336  0.828385  9.102747 0.408445 0.000000 0.293976 0.290428        0.012213          True   0.040011      0.086788      0.066497
+      21                  Exelon Corp             EXC        2011-04-28 2011-04-28           201 -0.000612 0.634774 -0.969138 11.656950 0.333653 0.000000 0.405765 0.402779        0.008915          True   0.014985      0.018317      0.015753
+      22             FirstEnergy Corp              FE        2010-02-11 2010-02-11           201 -0.001778 0.711371 -1.602719 10.864428 0.110583 0.000000 0.372311 0.369156        0.015629          True  -0.050212     -0.059927     -0.059644
+      23                   Google Inc            GOOG        2011-08-15 2011-08-15           201 -0.000491 1.031645 -0.535433  9.236968 0.592948 0.000000 0.300088 0.296571        0.012886          True  -0.033584     -0.057781     -0.092488
+      24                   Intel Corp            INTC        2015-06-01 2015-06-01           201  0.000239 1.129822  0.239747  8.665377 0.810773 0.000000 0.273958 0.270309        0.014089          True  -0.018672     -0.016369     -0.025142
+      25            Johnson & Johnson             JNJ        2011-04-18 2011-04-18           201 -0.000549 0.467734 -1.185813 11.928110 0.237110 0.000000 0.416901 0.413971        0.006541          True   0.004051      0.046513      0.075415
+      26            Kinder Morgan Inc             KMI        2011-10-16 2011-10-17           121 -0.001016 0.513730 -1.087278  5.406735 0.279111 0.000000 0.197209 0.190462        0.010199          True   0.059312      0.036199      0.029893
+      27        Southwest Airlines Co             LUV        2010-09-27 2010-09-27           201  0.001061 1.070157  0.868356 10.630039 0.386245 0.000000 0.362175 0.358970        0.017275          True   0.092138      0.088446      0.076849
+      28   Marriott International Inc             MAR        2015-11-16 2015-11-16           201 -0.000097 1.084807 -0.130254 13.694533 0.896497 0.000000 0.485176 0.482589        0.010539          True  -0.002597     -0.025565     -0.047605
+      29                      MPLX LP            MPLX        2015-07-13 2015-07-13           201  0.001095 0.933117  0.661328  4.432844 0.509167 0.000015 0.089870 0.085297        0.023397          True  -0.156533     -0.125836     -0.155041
+      30               Merck & Co Inc             MRK        2014-12-08 2014-12-08           201  0.000593 0.769914  0.837473  7.030985 0.403331 0.000000 0.198985 0.194960        0.009987          True   0.011336     -0.011812      0.005598
+      31               Microsoft Corp            MSFT        2011-05-10 2011-05-10           201 -0.001027 0.910888 -1.425245 13.661755 0.155653 0.000000 0.483979 0.481386        0.010169          True  -0.012522     -0.018109     -0.022469
+      32        NXP Semiconductors NV            NXPI        2015-03-02 2015-03-02           201  0.000878 1.876348  0.709386 10.224097 0.478916 0.000000 0.344386 0.341091        0.017484          True   0.160372      0.163577      0.181085
+      33                  Oracle Corp            ORCL        2014-06-23 2014-06-23           201  0.000632 1.041570  0.917436 10.371675 0.360025 0.000000 0.350886 0.347624        0.009684          True   0.006365     -0.038027     -0.060091
+      34                   Pfizer Inc             PFE        2015-02-05 2015-02-05           201 -0.000685 0.862527 -1.217267 10.180342 0.224944 0.000000 0.342452 0.339147        0.007905          True   0.020496      0.035417      0.036671
+      35                     PPL Corp             PPL        2010-04-28 2010-04-28           201 -0.000830 0.808740 -0.796019  9.249244 0.426969 0.000000 0.300647 0.297132        0.014676          True  -0.081209     -0.116068     -0.117544
+      36                   Perrigo Co            PRGO        2013-07-29 2013-07-29           201 -0.000348 0.677048 -0.419960  5.999185 0.674968 0.000000 0.153156 0.148901        0.011622          True  -0.064618     -0.042375     -0.039585
+      37             Schlumberger Ltd             SLB        2015-08-26 2015-08-26           201 -0.001232 1.183140 -1.234556  9.320530 0.218451 0.000000 0.303885 0.300387        0.014105          True  -0.078458     -0.053374     -0.021911
+      38             Schlumberger Ltd             SLB        2010-02-21 2010-02-22           201  0.000086 1.471087  0.067770 19.166766 0.946037 0.000000 0.648636 0.646871        0.017720          True  -0.035010     -0.060824     -0.078681
+      39                  Southern Co              SO        2015-08-24 2015-08-24           201 -0.000245 0.416214 -0.365667  4.877160 0.715002 0.000002 0.106769 0.102280        0.009462          True  -0.031822     -0.049309     -0.029087
+      40                     AT&T Inc               T        2014-05-18 2014-05-19           201 -0.001101 0.774522 -1.918223  9.698666 0.056514 0.000000 0.320968 0.317556        0.008088          True  -0.011675     -0.025507     -0.025246
+      41        Tenet Healthcare Corp             THC        2013-06-24 2013-06-24           201  0.003076 1.260411  1.895105  5.815741 0.059528 0.000000 0.145273 0.140978        0.022774          True   0.057154      0.047349      0.034604
+      42 Thermo Fisher Scientific Inc             TMO        2013-04-15 2013-04-15           201  0.000981 1.108821  1.247861 11.694682 0.213548 0.000000 0.407325 0.404346        0.011102          True   0.011795      0.034342      0.022837
+      43              Tyson Foods Inc             TSN        2014-05-29 2014-05-29           201  0.002163 0.742987  2.163450  5.377078 0.031698 0.000000 0.126860 0.122472        0.014080          True   0.055199      0.013048      0.071693
+      44       UnitedHealth Group Inc             UNH        2015-03-30 2015-03-30           201  0.000922 1.052036  1.426289 11.833331 0.155352 0.000000 0.413027 0.410078        0.009135          True   0.011541      0.009201      0.004440
+      45                   Ventas Inc             VTR        2011-02-28 2011-02-28           201 -0.000061 1.205344 -0.079639 18.604264 0.936605 0.000000 0.634942 0.633107        0.010794          True  -0.037592     -0.055817     -0.075507
+      46   Verizon Communications Inc              VZ        2015-05-12 2015-05-12           201 -0.000145 0.611550 -0.263353  8.236612 0.792551 0.000000 0.254240 0.250492        0.007745          True  -0.001666     -0.002642     -0.004104
+      47         Western Digital Corp             WDC        2015-10-21 2015-10-21           201 -0.000693 1.183113 -0.646166  8.327884 0.518916 0.000000 0.258441 0.254715        0.015139          True  -0.038100     -0.145254     -0.154028
+      48         Western Digital Corp             WDC        2011-03-07 2011-03-07           201 -0.001126 1.387943 -0.782057 11.343467 0.435111 0.000000 0.392690 0.389638        0.020341          True   0.168318      0.203323      0.182301
+      49              Weyerhaeuser Co              WY        2015-11-08 2015-11-09           201 -0.000854 0.761238 -1.302251 10.451191 0.194336 0.000000 0.354373 0.351128        0.009272          True  -0.021274     -0.051144     -0.021449
+      50               Alleghany Corp               Y        2011-11-21 2011-11-21           201 -0.000164 0.933215 -0.239215 17.437157 0.811185 0.000000 0.604417 0.602429        0.009679          True  -0.050052     -0.064712     -0.041064
+
+--- outliers_flagged (flagged, not removed) (7 rows)
+  window  deal_id acquirer_ticker       car  z_robust
+   day 0       29            MPLX -0.156533 -4.713364
+   day 0       32            NXPI  0.160372  4.931605
+   day 0       48             WDC  0.168318  5.173442
+-1 to +1       32            NXPI  0.163577  3.528528
+-1 to +1       48             WDC  0.203323  4.307891
+-2 to +2       32            NXPI  0.181085  3.550915
+-2 to +2       48             WDC  0.182301  3.573300
+
+--- overlaps (6 rows)
+    window  n_pairs_overlapping  n_pairs
+     day 0                    0     1176
+  -1 to +1                    7     1176
+  -2 to +2                   10     1176
+   0 to +1                    3     1176
+  -5 to +5                   28     1176
+-10 to +10                   47     1176
+
+SENSITIVITY (G5): grid of vault note 22, read by its addendum
+largest abnormal move on day 0 or +1: 25 of 49 deals (by chance: 4.7)
+survival  n_cells                                             24
+survival  n_primary                                           16
+survival  n_primary_negative                                  16
+survival  n_primary_significant_positive                      0
+survival  n_primary_significant_negative                      0
+survival  n_cells_significant                                 0
+survival  n_outlier_rows_significant_negative                 2
+survival  n_outlier_rows_significant_negative_all_deals       0
+survival  n_outlier_medians_significant_negative              0
+survival  is_failed                                           False
+survival  is_sharpened                                        False
+
+--- flagged (data error or genuine) (3 rows)
+ deal_id acquirer_ticker                 target_name  price_day_minus_1  price_day_0  price_day_5  share_reversed  n_capital_events_in_window  is_data_error_suspected
+      29            MPLX MarkWest Energy Partners LP          69.050003    59.029999    54.740002       -0.428143                           0                    False
+      32            NXPI Freescale Semiconductor Ltd          84.894997    99.559998    98.720001        0.057279                           0                    False
+      48             WDC     Viviti Technologies Ltd          30.010000    34.680000    33.779999        0.192720                           0                    False
+
+--- dates (49 rows)
+ deal_id  day_max     z_max    ar_max   z_day_0   z_day_1 acquirer_ticker date_event  is_peak_announcement
+       1        1 -4.917036 -0.059060  1.368465 -4.917036            ABBV 2015-03-04                  True
+       2       -7 -1.673485 -0.024034  0.903069  0.179430             AES 2011-04-20                 False
+       3        0 -3.432570 -0.034544 -3.432570 -1.596328             ALB 2014-07-15                  True
+       4        6  3.315627  0.036217 -1.683403 -1.438675            AMGN 2013-07-01                 False
+       5        2 -4.007083 -0.035848  1.114298  0.078044             BMY 2012-06-29                 False
+       6      -10  3.205364  0.024812 -0.826510 -1.460704           BRK.A 2011-03-14                 False
+       7       10  1.622180  0.019193  0.890133  0.450729             CAT 2010-11-15                 False
+       8        0  2.844713  0.036788  2.844713 -1.605817            CHTR 2015-05-26                  True
+       9        0 -5.769921 -0.082169 -5.769921 -4.250988             CNC 2015-07-02                  True
+      10        3  1.682946  0.024015 -1.474789  0.300131            CSCO 2012-03-15                 False
+      11        0  3.128917  0.020958  3.128917  0.476596             CVS 2015-05-21                  True
+      12       -7 -5.368213 -0.091531 -2.191965  0.507825             CYH 2013-07-30                 False
+      14       -1  4.809592  0.032030  2.375353 -0.843740             DHR 2015-05-13                 False
+      15        2  2.072292  0.019419  1.313879 -0.405879            DLTR 2014-07-28                 False
+      16       -3 -1.760533 -0.012964 -1.526636  0.160147             DUK 2011-01-10                 False
+      17        0 -7.463997 -0.072844 -7.463997  2.782845             ECL 2011-07-20                  True
+      18        1 -1.326049 -0.015301 -0.067929 -1.326049             EPD 2010-09-07                  True
+      19       -5  5.088104  0.056820  0.869091  0.604851            EQIX 2015-05-07                 False
+      20        0  3.276113  0.040011  3.276113  2.747485            ESRX 2011-07-21                  True
+      21        8  1.890240  0.016851  1.680961 -0.121788             EXC 2011-04-28                 False
+      22        0 -3.212685 -0.050212 -3.212685 -0.407758              FE 2010-02-11                  True
+      23        0 -2.606270 -0.033584 -2.606270 -1.721109            GOOG 2011-08-15                  True
+      24       -1  1.428861  0.020131 -1.325289 -1.265436            INTC 2015-06-01                 False
+      25        1  5.313058  0.034752  0.619341  5.313058             JNJ 2011-04-18                  True
+      26        0  5.815333  0.059312  5.815333 -1.381046             KMI 2011-10-17                  True
+      27        0  5.333741  0.092138  5.333741 -0.838878             LUV 2010-09-27                  True
+      28        2 -2.358509 -0.024856 -0.246456 -1.075672             MAR 2015-11-16                 False
+      29        0 -6.690301 -0.156533 -6.690301  1.216454            MPLX 2015-07-13                  True
+      30        1 -3.066956 -0.030630  1.135107 -3.066956             MRK 2014-12-08                  True
+      31       -7 -3.013781 -0.030646 -1.231453 -0.091285            MSFT 2011-05-10                 False
+      32        0  9.172705  0.160372  9.172705 -0.039971            NXPI 2015-03-02                  True
+      33       -1 -4.356629 -0.042190  0.657262 -0.227392            ORCL 2014-06-23                 False
+      34        3  3.053047  0.024135  2.592668  1.149794             PFE 2015-02-05                 False
+      35        0 -5.533469 -0.081209 -5.533469 -2.253695             PPL 2010-04-28                  True
+      36        0 -5.559775 -0.064618 -5.559775  0.723076            PRGO 2013-07-29                  True
+      37        0 -5.562478 -0.078458 -5.562478  1.852523             SLB 2015-08-26                  True
+      38        0 -1.975739 -0.035010 -1.975739  0.367488             SLB 2010-02-22                  True
+      39        0 -3.363012 -0.031822 -3.363012 -1.998346              SO 2015-08-24                  True
+      40       -7  2.480451  0.020062 -1.443502 -2.232248               T 2014-05-19                 False
+      41        0  2.509593  0.057154  2.509593  0.554294             THC 2013-06-24                  True
+      42       -9  3.008616  0.033401  1.062432  2.196691             TMO 2013-04-15                 False
+      43        7 -4.841049 -0.068164  3.920293 -1.548129             TSN 2014-05-29                 False
+      44       -6 -2.607396 -0.023819  1.263365 -1.539713             UNH 2015-03-30                 False
+      45        0 -3.482736 -0.037592 -3.482736 -2.265534             VTR 2011-02-28                  True
+      46      -10  1.011722  0.007836 -0.215089  0.328971              VZ 2015-05-12                 False
+      47       -1 -4.455940 -0.067457 -2.516762 -2.622174             WDC 2015-10-21                 False
+      48        0  8.274898  0.168318  8.274898  1.728855             WDC 2011-03-07                  True
+      49       -5  4.338633  0.040230 -2.294318 -0.982445              WY 2015-11-09                 False
+      50        0 -5.171068 -0.050052 -5.171068 -2.161296               Y 2011-11-21                  True
+
+--- windows (i) (24 rows)
+     estimation     window  is_primary  n_excluded_minimum  n_deals      caar    ci_low  ci_high  caar_detectable  car_median  share_positive   t_cross  p_cross  z_series  p_series   p_sign  p_wilcoxon
+       baseline      day 0        True                   0       49 -0.003098 -0.018990 0.012793         0.022603   -0.001666        0.469388 -0.392023 0.696777 -1.713903  0.086546 0.775450    0.429522
+       baseline   -1 to +1        True                   0       49 -0.009923 -0.028636 0.008789         0.026615   -0.016369        0.387755 -1.066287 0.291628 -3.169154  0.001529 0.152408    0.092926
+       baseline   -2 to +2        True                   0       49 -0.011183 -0.030834 0.008469         0.027951   -0.011779        0.387755 -1.144176 0.258225 -2.766375  0.005668 0.152408    0.177688
+       baseline    0 to +1        True                   0       49 -0.008173 -0.025887 0.009541         0.025195   -0.013934        0.428571 -0.927634 0.358239 -3.196577  0.001391 0.391603    0.121407
+       baseline   -5 to +5       False                   0       49 -0.014907 -0.036802 0.006989         0.031142   -0.015870        0.387755 -1.368869 0.177413 -2.486121  0.012914 0.152408    0.123849
+       baseline -10 to +10       False                   0       49 -0.021039 -0.045712 0.003634         0.035093   -0.011442        0.448980 -1.714509 0.092886 -2.539557  0.011099 0.568172    0.136624
+          short      day 0        True                   0       49 -0.002499 -0.018216 0.013218         0.022355   -0.001654        0.469388 -0.319731 0.750560 -1.476468  0.139818 0.775450    0.447088
+          short   -1 to +1        True                   0       49 -0.009151 -0.027564 0.009262         0.026189   -0.012787        0.408163 -0.999298 0.322661 -3.121208  0.001801 0.252870    0.123849
+          short   -2 to +2        True                   0       49 -0.011015 -0.030355 0.008325         0.027508   -0.011226        0.367347 -1.145143 0.257828 -2.910073  0.003613 0.085433    0.180933
+          short    0 to +1        True                   0       49 -0.007367 -0.024881 0.010148         0.024911   -0.014570        0.428571 -0.845687 0.401924 -3.077215  0.002089 0.391603    0.142004
+          short   -5 to +5       False                   0       49 -0.016708 -0.038452 0.005037         0.030928   -0.018285        0.367347 -1.544897 0.128939 -2.975925  0.002921 0.085433    0.107526
+          short -10 to +10       False                   0       49 -0.024680 -0.049873 0.000513         0.035833   -0.011267        0.408163 -1.969663 0.054663 -3.181517  0.001465 0.252870    0.094911
+           long      day 0        True                   0       49 -0.002905 -0.018872 0.013061         0.022709   -0.001601        0.469388 -0.365879 0.716063 -1.595529  0.110594 0.775450    0.441189
+           long   -1 to +1        True                   0       49 -0.010033 -0.028764 0.008698         0.026642   -0.016770        0.408163 -1.076951 0.286885 -3.181074  0.001467 0.252870    0.098980
+           long   -2 to +2        True                   0       49 -0.011302 -0.031032 0.008428         0.028062   -0.012222        0.387755 -1.151789 0.255113 -2.775735  0.005508 0.152408    0.168207
+           long    0 to +1        True                   0       49 -0.008144 -0.025900 0.009613         0.025255   -0.014651        0.428571 -0.922148 0.361063 -3.162311  0.001565 0.391603    0.126328
+           long   -5 to +5       False                   0       49 -0.015614 -0.037287 0.006060         0.030827   -0.018490        0.367347 -1.448468 0.153988 -2.585270  0.009730 0.085433    0.131399
+           long -10 to +10       False                   0       49 -0.022216 -0.046702 0.002269         0.034826   -0.013163        0.428571 -1.824329 0.074330 -2.662348  0.007760 0.391603    0.098980
+market-adjusted      day 0        True                   0       49 -0.002131 -0.018034 0.013771         0.022619   -0.000665        0.469388 -0.269477 0.788718 -1.144429  0.252446 0.775450    0.534149
+market-adjusted   -1 to +1        True                   0       49 -0.008890 -0.027526 0.009745         0.026506   -0.008692        0.428571 -0.959188 0.342271 -2.756088  0.005850 0.391603    0.162097
+market-adjusted   -2 to +2        True                   0       49 -0.010489 -0.030104 0.009126         0.027899   -0.010682        0.408163 -1.075155 0.287680 -2.518721  0.011778 0.252870    0.180933
+market-adjusted    0 to +1        True                   0       49 -0.007227 -0.024935 0.010482         0.025187   -0.012978        0.428571 -0.820508 0.415983 -2.743796  0.006073 0.391603    0.165131
+market-adjusted   -5 to +5       False                   0       49 -0.014220 -0.035268 0.006827         0.029937   -0.019684        0.428571 -1.358443 0.180674 -2.302215  0.021323 0.391603    0.187553
+market-adjusted -10 to +10       False                   0       49 -0.017622 -0.040728 0.005485         0.032865   -0.011899        0.428571 -1.533370 0.131750 -2.064764  0.038945 0.391603    0.150373
+
+--- outliers (ii) (15 rows)
+                                                                 variant   window        deals_dropped  n_deals      caar    ci_low   ci_high  caar_detectable  car_median  share_positive   t_cross  p_cross  z_series  p_series   p_sign  p_wilcoxon
+                                                               all deals    day 0                 none       49 -0.003098 -0.018990  0.012793         0.022603   -0.001666        0.469388 -0.392023 0.696777 -1.713903  0.086546 0.775450    0.429522
+                                             without outliers (MAD rule)    day 0 MPLX, NXPI, WDC 2011       46 -0.007043 -0.018464  0.004378         0.016240   -0.002132        0.456522 -1.242016 0.220665 -3.993909  0.000065 0.658738    0.253953
+                                                         winsorized 5/95    day 0                 none       49 -0.005225 -0.017216  0.006765         0.017055   -0.001666        0.469388 -0.876201 0.385285 -2.890418  0.003847 0.775450    0.378654
+                                   without Kinder Morgan (short history)    day 0                  KMI       48 -0.004399 -0.020413  0.011615         0.022775   -0.002132        0.458333 -0.552580 0.583169 -2.399415  0.016421 0.665466    0.315387
+without Southern Co and Schlumberger 2015 (market move on the event day)    day 0         SO, SLB 2015       47 -0.000884 -0.017093  0.015325         0.023050   -0.000784        0.489362 -0.109766 0.913072 -0.477840  0.632764 1.000000    0.655784
+                                                               all deals -1 to +1                 none       49 -0.009923 -0.028636  0.008789         0.026615   -0.016369        0.387755 -1.066287 0.291628 -3.169154  0.001529 0.152408    0.092926
+                                             without outliers (MAD rule) -1 to +1       NXPI, WDC 2011       47 -0.018152 -0.033455 -0.002849         0.021761   -0.017265        0.361702 -2.387713 0.021118 -5.834314  0.000000 0.078941    0.020369
+                                                         winsorized 5/95 -1 to +1                 none       49 -0.012793 -0.027971  0.002386         0.021589   -0.016369        0.387755 -1.694623 0.096626 -4.085534  0.000044 0.152408    0.077441
+                                   without Kinder Morgan (short history) -1 to +1                  KMI       48 -0.010884 -0.029899  0.008130         0.027042   -0.016817        0.375000 -1.151572 0.255321 -3.427878  0.000608 0.111403    0.070005
+without Southern Co and Schlumberger 2015 (market move on the event day) -1 to +1         SO, SLB 2015       47 -0.008161 -0.027527  0.011205         0.027539   -0.011812        0.404255 -0.848240 0.400697 -2.547173  0.010860 0.242960    0.175505
+                                                               all deals -2 to +2                 none       49 -0.011183 -0.030834  0.008469         0.027951   -0.011779        0.387755 -1.144176 0.258225 -2.766375  0.005668 0.152408    0.177688
+                                             without outliers (MAD rule) -2 to +2       NXPI, WDC 2011       47 -0.019390 -0.035994 -0.002786         0.023611   -0.014231        0.361702 -2.350685 0.023082 -4.827534  0.000001 0.078941    0.050271
+                                                         winsorized 5/95 -2 to +2                 none       49 -0.014547 -0.030723  0.001630         0.023009   -0.011779        0.387755 -1.808061 0.076865 -3.598511  0.000320 0.152408    0.139610
+                                   without Kinder Morgan (short history) -2 to +2                  KMI       48 -0.012039 -0.032038  0.007961         0.028443   -0.013005        0.375000 -1.210984 0.231956 -2.936822  0.003316 0.111403    0.136582
+without Southern Co and Schlumberger 2015 (market move on the event day) -2 to +2         SO, SLB 2015       47 -0.010574 -0.031073  0.009925         0.029150   -0.010234        0.404255 -1.038277 0.304568 -2.556345  0.010578 0.242960    0.236250
+
+FACTS quoted in the report text
+  n_deals_file                50
+  n_deals                     49
+  n_rows_prices               97441
+  n_permnos                   53
+  date_prices_first           2009-01-02 00:00:00
+  date_prices_last            2016-12-30 00:00:00
+  date_announcement_first     2010-02-11 00:00:00
+  date_announcement_last      2015-11-16 00:00:00
+  n_trading_days              2014
+  price_range_brk             {'A': (72400.0, 249711.0), 'B': (66.0, 3540.0)}
+  deal_value_median           8537.994
+  deal_value_min              1041.688
+  deal_value_max              55637.581
+  n_targets_non_us            4
+  return_market_event         {1: -0.0043885040000000005, 2: 0.01351495, 3: -0.0019321230000000002, 4: 0.00540379, 5: 0.02492024, 6: -0.006049315, 7: -0.001217468, 8: -0.01028193, 9: -0.0003080744, 10: 0.005967238000000001, 11: 0.002337888, 12: 0.00037381400000000004, 14: -0.0003048897, 15: 0.00028812040000000003, 16: -0.001376327, 17: -0.0006708222, 18: -0.01147115, 19: 0.0037737660000000004, 20: 0.01354613, 21: 0.0035554640000000004, 22: 0.00968047, 23: 0.02178468, 24: 0.0020594190000000003, 25: -0.011017820000000001, 26: -0.01936991, 27: -0.005667424000000001, 28: 0.01490331, 29: 0.01106606, 30: -0.007256537, 31: 0.008074041, 32: 0.006124971000000001, 33: -0.0001324591, 34: 0.010291400000000001, 35: 0.006462731, 36: -0.0037359970000000004, 37: 0.03903385, 38: -0.001045827, 39: -0.03941366, 40: 0.003844802, 41: -0.01214496, 42: -0.022966300000000002, 43: 0.0053671100000000005, 44: 0.01223666, 45: 0.0055611110000000005, 46: -0.002949656, 47: -0.0058253770000000005, 48: -0.008341217, 49: -0.009822790000000001, 50: -0.018648460000000002}
+  n_splits                    9
+  n_splits_estimation         2
+  n_shifted                   5
+  n_estimation_baseline       201
+  n_estimation_kmi            121
+  n_days_before_min_full      278
+  dispersion_ratio            {'day 0': 4.371950477359928, '-1 to +1': 2.972140765840312, '-2 to +2': 2.4177884563761904}
+  dispersion_ratio_min        2.4177884563761904
+  dispersion_ratio_max        4.371950477359928
+  path_t_max                  1.910336988772296
+  path_t_critical             2.010634757624232
+  caar_path_end               -0.02103906284159622
+  caar_day_2                  -0.015152231008885415
+  n_positive                  {'day 0': 23, '-1 to +1': 19, '-2 to +2': 19}
+  share_reversed              {'MPLX': -0.4281432406791224, 'NXPI': 0.05727898298330378, 'WDC': 0.19271980967356567}
+  spread_estimation_primary   0.0011427459957578327
+
+finished     2026-11-24T21:44:32+01:00

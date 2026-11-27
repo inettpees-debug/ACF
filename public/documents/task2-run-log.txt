@@ -1,0 +1,12 @@
+Fitting levels median regressions...
+Fitting median regression and whole-firm bootstrap...
+Bootstrap 50
+Bootstrap 100
+Bootstrap 150
+Bootstrap 200
+PASS {"source": 19939, "clean": 19938, "firms": 2600, "levels": 19727, "same_changes": 14858, "all_changes": 16793, "fd_same": 14968, "fd_all": 16920, "female_levels": 467, "female_changes": 351}
+Part a 0.04864894698649007 0.8264078767565677
+FD same/all 0.4494653074354074 0.28591404359753836 0.3980754469533605 0.251329603081615
+Q common base/withQ 0.8019478643249145 0.1777168187643581
+Median bootstrap {"slope": 0.04293540716329672, "intercept": 85.0132102786152, "se": 0.00983810367435288, "lo": 0.027656638070831883, "hi": 0.06214967165252497, "replications": 200, "seed": 20261122}
+Unavailable two-way nuisance terms 98 raw covariances preserved

@@ -25,3 +25,7 @@ dist-ssr
 
 # design-taste working folder
 .taste-skill/
+
+# source materials kept outside the repo
+ACF downloads/
+Photos and linkedin team/

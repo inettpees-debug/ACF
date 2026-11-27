@@ -1,0 +1,357 @@
+/* ---------------------------------------------------------------------------
+   Task 01 explorer: controls, views A–E, terminal tables and SVG charts.
+   Follows the colleague's handover: every control carries its one-line
+   explanation, numbers come from the analysis script's own output.
+--------------------------------------------------------------------------- */
+
+.explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.explorer-note {
+  max-width: 68ch;
+  color: var(--text-secondary);
+}
+
+/* --- Control panel --------------------------------------------------------- */
+
+.ex-controls {
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ex-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ex-legend {
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.ex-control-q {
+  font-size: var(--step-body);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.ex-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ex-option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.ex-option:hover {
+  border-color: var(--border-strong);
+}
+
+.ex-option input {
+  accent-color: var(--accent-primary);
+  margin: 0;
+}
+
+.ex-option.is-active {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.ex-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ex-preset {
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 0.375rem 0.75rem;
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.ex-preset:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+}
+
+.ex-preset.is-active {
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+}
+
+.ex-one-liner {
+  font-size: var(--step-small);
+  color: var(--text-muted);
+  max-width: 64ch;
+  margin: 0;
+}
+
+.ex-select {
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  padding: 0.375rem 0.5rem;
+}
+
+.ex-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  border-top: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  padding-top: 1rem;
+}
+
+.ex-meta-row .ex-reset {
+  background: var(--accent-primary);
+  color: #111214;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.875rem;
+  font-size: var(--step-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.ex-meta-row .ex-reset:hover {
+  background: var(--accent-bright);
+}
+
+.ex-where {
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  max-width: 72ch;
+}
+
+.ex-where strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* --- Views ------------------------------------------------------------------ */
+
+.ex-view {
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ex-view-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ex-view-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.ex-view-sub {
+  font-size: var(--step-small);
+  color: var(--text-secondary);
+  max-width: 72ch;
+  margin: 0;
+}
+
+.ex-verdict {
+  font-size: var(--step-body);
+  color: var(--text-primary);
+  border-left: 2px solid var(--accent-primary);
+  padding-left: 0.75rem;
+  max-width: 72ch;
+}
+
+.ex-fact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.ex-fact-row .is-accent {
+  color: var(--accent-bright);
+}
+
+/* --- Tables ------------------------------------------------------------------ */
+
+.ex-table-wrap {
+  overflow-x: auto;
+}
+
+.ex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+}
+
+.ex-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  white-space: nowrap;
+}
+
+.ex-table td {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle); /* taste-skill-ignore: brand rulebook border-subtle divider */
+  white-space: nowrap;
+}
+
+.ex-table td.is-key,
+.ex-table td.is-strong {
+  color: var(--text-primary);
+}
+
+.ex-table td.is-accent {
+  color: var(--accent-bright);
+}
+
+.ex-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ex-table .is-dropped td {
+  color: var(--text-muted);
+}
+
+/* --- Charts ------------------------------------------------------------------- */
+
+.ex-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ex-chart .gridline {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.ex-chart .axis-label {
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+
+.ex-chart .series {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 2;
+}
+
+.ex-chart .bar-pos {
+  fill: var(--border-strong);
+}
+
+.ex-chart .bar-neg {
+  fill: var(--text-muted);
+}
+
+.ex-chart .bar-dropped {
+  fill: var(--bg-surface-2);
+}
+
+.ex-chart .zero-line {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.ex-chart .window-band {
+  fill: var(--accent-dim);
+}
+
+.ex-chart .fit-line {
+  stroke: var(--accent-primary);
+  stroke-width: 2;
+  fill: none;
+}
+
+.ex-chart .scatter-dot {
+  fill: var(--border-strong);
+}
+
+.ex-chart .mean-line {
+  stroke: var(--accent-primary);
+  stroke-width: 2;
+}
+
+.ex-chart-labels {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.ex-deal-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+@media (max-width: 700px) {
+  .ex-controls,
+  .ex-view {
+    padding: 1rem;
+  }
+}
