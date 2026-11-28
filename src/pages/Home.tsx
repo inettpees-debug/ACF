@@ -146,12 +146,6 @@ export default function Home() {
           <div className="team-top">
             <div className="team-intro">
               <h2 className="enter">The people behind the project</h2>
-              <p className="team-lead enter">
-                Five contributors. One collaborative submission. Portraits and
-                LinkedIn profiles will appear here as soon as the team has
-                supplied them. Nothing on this page stands in for the real
-                people.
-              </p>
             </div>
             <div className="team-facts">
               {facts.map((f) => (
