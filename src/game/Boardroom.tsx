@@ -169,7 +169,10 @@ export default function Boardroom({ onExit }: { onExit: () => void }) {
         document.documentElement.clientWidth,
       );
       const scale = Math.max(1, Math.floor(w / GAME_W));
-      canvas.style.width = GAME_W * scale <= w ? `${GAME_W * scale}px` : "100%";
+      const chosen = Math.min(GAME_W * scale, w);
+      canvas.style.width = `${chosen}px`;
+      // Overlay UI (dialogue, choices, cards) scales off this value.
+      stage.style.setProperty("--stage-w", `${chosen}px`);
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -463,16 +466,16 @@ export default function Boardroom({ onExit }: { onExit: () => void }) {
         </p>
       )}
 
-      {(screen === "round" || screen === "consequence") && currentRound && (
-        <p className="game-situation">{currentRound.situation}</p>
-      )}
-
       <div className="game-stage-wrap">
         <div className="game-stage" ref={stageRef}>
           <canvas ref={canvasRef} aria-hidden="true" />
 
           <div className="stage-overlay">
             {stageControls}
+
+            {(screen === "round" || screen === "consequence") && currentRound && (
+              <p className="game-situation">{currentRound.situation}</p>
+            )}
 
             {screen === "title" && (
               <div className="game-overlay game-title-screen">
@@ -616,164 +619,162 @@ export default function Boardroom({ onExit }: { onExit: () => void }) {
                 {paused && !menu && <div />}
               </div>
             )}
+            {/* Name input */}
+            {screen === "name" && (
+              <form
+                className="game-name-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submitName();
+                }}
+              >
+                <label htmlFor="player-name" className="game-speaker">
+                  BYTE — “Before we begin, what should I call you?”
+                </label>
+                <input
+                  id="player-name"
+                  type="text"
+                  value={nameInput}
+                  maxLength={24}
+                  autoComplete="off"
+                  placeholder="A name or nickname"
+                  onChange={(e) => setNameInput(e.target.value)}
+                />
+                <div className="game-menu-row">
+                  <button type="submit" className="game-cta">
+                    Continue
+                  </button>
+                  <button type="button" onClick={() => submitName("Boss")}>
+                    Rather not — call me “Boss”
+                  </button>
+                </div>
+                <p className="game-menu-note">
+                  The name is used in this session’s dialogue only. Nothing is
+                  stored or collected.
+                </p>
+              </form>
+            )}
+
+            {/* Case select */}
+            {screen === "case-select" && (
+              <div className="game-cards">
+                {(Object.keys(cases) as CaseId[]).map((id, i) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="game-card"
+                    autoFocus={i === 0}
+                    onClick={() => pickCase(id)}
+                  >
+                    <img
+                      className="game-card-thumb"
+                      src={
+                        id === "emissions"
+                          ? "/game/ui/thumb_case_emissions_4x.png"
+                          : "/game/ui/thumb_case_closure_4x.png"
+                      }
+                      alt=""
+                      width="96"
+                      height="64"
+                    />
+                    <span className="game-card-label">{cases[id].label}</span>
+                    <span className="game-card-note">
+                      {id === "emissions"
+                        ? "€120m cost · €80m benefits · −€40m NPV"
+                        : "€150m gain · 1,200 jobs · €60m transition"}
+                    </span>
+                    <span className="game-card-cta">
+                      {playedCases.includes(id) ? "Play again" : "Open case"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Case intro */}
+            {screen === "case-intro" && activeCase && (
+              <div className="game-case-intro">
+                <p>{cases[activeCase].intro}</p>
+                <button
+                  type="button"
+                  className="game-cta"
+                  onClick={continueFromCaseIntro}
+                  autoFocus
+                >
+                  Continue
+                </button>
+              </div>
+            )}
+
+            {/* Perspective select */}
+            {screen === "perspective" && lines.length === 0 && (
+              <div className="game-cards game-perspectives">
+                {perspectives.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="game-card"
+                    autoFocus={i === 0}
+                    onClick={() => pickPerspective(p.id)}
+                  >
+                    <span className="game-card-label">{p.label}</span>
+                    <span className="game-card-note">{p.description}</span>
+                    <span className="game-card-cta">Play as · {p.association}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Choices */}
+            {choosing && currentRound && (
+              <div className="game-choices" role="group" aria-label="Your options">
+                <p className="game-speaker">Your move, {ctx.name}</p>
+                {currentRound.choices.map((c, i) => (
+                  <button
+                    key={c.id}
+                    ref={i === 0 ? firstChoiceRef : undefined}
+                    type="button"
+                    className="game-choice"
+                    onClick={() => choose(c)}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Ending */}
+            {screen === "ending" && ending && lines.length === 0 && (
+              <div className="game-ending">
+                <img
+                  className="game-winner-img"
+                  src="/game/endings/ending_winner.png"
+                  alt="Congrats — you'd make a nice CEO"
+                />
+                <h3 className="game-ending-title">{ending.title}</h3>
+                <div className="game-menu-row game-ending-actions">
+                  {otherCase && !playedCases.includes(otherCase) && (
+                    <button
+                      type="button"
+                      className="game-cta"
+                      onClick={() => pickCase(otherCase)}
+                    >
+                      Play the other case
+                    </button>
+                  )}
+                  <button type="button" onClick={restartCase}>
+                    Restart this case
+                  </button>
+                  <button type="button" onClick={onExit}>
+                    Return to the essay page
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      <div className="game-dialog-area">
-        {/* Name input */}
-        {screen === "name" && (
-          <form
-            className="game-name-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submitName();
-            }}
-          >
-            <label htmlFor="player-name" className="game-speaker">
-              BYTE — “Before we begin, what should I call you?”
-            </label>
-            <input
-              id="player-name"
-              type="text"
-              value={nameInput}
-              maxLength={24}
-              autoComplete="off"
-              placeholder="A name or nickname"
-              onChange={(e) => setNameInput(e.target.value)}
-            />
-            <div className="game-menu-row">
-              <button type="submit" className="game-cta">
-                Continue
-              </button>
-              <button type="button" onClick={() => submitName("Boss")}>
-                Rather not — call me “Boss”
-              </button>
-            </div>
-            <p className="game-menu-note">
-              The name is used in this session’s dialogue only. Nothing is
-              stored or collected.
-            </p>
-          </form>
-        )}
-
-        {/* Case select */}
-        {screen === "case-select" && (
-          <div className="game-cards">
-            {(Object.keys(cases) as CaseId[]).map((id, i) => (
-              <button
-                key={id}
-                type="button"
-                className="game-card"
-                autoFocus={i === 0}
-                onClick={() => pickCase(id)}
-              >
-                <img
-                  className="game-card-thumb"
-                  src={
-                    id === "emissions"
-                      ? "/game/ui/thumb_case_emissions_4x.png"
-                      : "/game/ui/thumb_case_closure_4x.png"
-                  }
-                  alt=""
-                  width="96"
-                  height="64"
-                />
-                <span className="game-card-label">{cases[id].label}</span>
-                <span className="game-card-note">
-                  {id === "emissions"
-                    ? "€120m cost · €80m benefits · −€40m NPV"
-                    : "€150m gain · 1,200 jobs · €60m transition"}
-                </span>
-                <span className="game-card-cta">
-                  {playedCases.includes(id) ? "Play again" : "Open case"}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Case intro */}
-        {screen === "case-intro" && activeCase && (
-          <div className="game-case-intro">
-            <p>{cases[activeCase].intro}</p>
-            <button
-              type="button"
-              className="game-cta"
-              onClick={continueFromCaseIntro}
-              autoFocus
-            >
-              Continue
-            </button>
-          </div>
-        )}
-
-        {/* Perspective select */}
-        {screen === "perspective" && lines.length === 0 && (
-          <div className="game-cards game-perspectives">
-            {perspectives.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                className="game-card"
-                autoFocus={i === 0}
-                onClick={() => pickPerspective(p.id)}
-              >
-                <span className="game-card-label">{p.label}</span>
-                <span className="game-card-note">{p.description}</span>
-                <span className="game-card-cta">Play as · {p.association}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Choices */}
-        {choosing && currentRound && (
-          <div className="game-choices" role="group" aria-label="Your options">
-            <p className="game-speaker">Your move, {ctx.name}</p>
-            {currentRound.choices.map((c, i) => (
-              <button
-                key={c.id}
-                ref={i === 0 ? firstChoiceRef : undefined}
-                type="button"
-                className="game-choice"
-                onClick={() => choose(c)}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Ending */}
-        {screen === "ending" && ending && lines.length === 0 && (
-          <div className="game-ending">
-            <img
-              className="game-winner-img"
-              src="/game/endings/ending_winner.png"
-              alt="Congrats — you'd make a nice CEO"
-            />
-            <h3 className="game-ending-title">{ending.title}</h3>
-            <div className="game-menu-row game-ending-actions">
-              {otherCase && !playedCases.includes(otherCase) && (
-                <button
-                  type="button"
-                  className="game-cta"
-                  onClick={() => pickCase(otherCase)}
-                >
-                  Play the other case
-                </button>
-              )}
-              <button type="button" onClick={restartCase}>
-                Restart this case
-              </button>
-              <button type="button" onClick={onExit}>
-                Return to the essay page
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

@@ -29,10 +29,8 @@
   font-family: var(--g-font);
 }
 
-/* Children other than the stage keep the page's content alignment */
-.boardroom-chrome,
-.game-situation,
-.game-dialog-area {
+/* The chrome bar keeps the page's content alignment */
+.boardroom-chrome {
   padding-inline: max(var(--margin-x), 1rem);
   box-sizing: border-box;
 }
@@ -67,11 +65,19 @@
   color: var(--g-yellow);
 }
 
-/* --- Situation strip -------------------------------------------------------------- */
+/* --- Situation strip: slim bar at the top of the field ------------------------------ */
 
 .game-situation {
-  font-size: 1.15rem;
-  line-height: 1.25;
+  position: absolute;
+  top: 2.5%;
+  left: 30.2%;
+  width: 67.5%;
+  margin: 0;
+  padding: 0.35em 0.7em;
+  background: rgba(24, 22, 20, 0.78);
+  border: 1px solid rgba(201, 148, 74, 0.45);
+  font-size: max(0.7rem, calc(var(--stage-w, 640px) * 0.012));
+  line-height: 1.3;
   color: var(--g-shade);
 }
 
@@ -118,13 +124,13 @@
 }
 
 .game-speaker {
-  font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+  font-size: max(0.75rem, calc(var(--stage-w, 640px) * 0.013));
   color: var(--g-orange);
   line-height: 1.1;
 }
 
 .game-line {
-  font-size: clamp(1rem, 1.9vw, 1.35rem);
+  font-size: max(0.85rem, calc(var(--stage-w, 640px) * 0.0165));
   line-height: 1.2;
   color: var(--g-cream);
   overflow-wrap: break-word;
@@ -136,7 +142,7 @@
   align-items: center;
   gap: 0.4em;
   font-family: var(--g-font);
-  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+  font-size: max(0.8rem, calc(var(--stage-w, 640px) * 0.014));
   color: var(--g-yellow);
   cursor: pointer;
 }
@@ -156,7 +162,7 @@
   top: 3%;
   right: 1.5%;
   display: flex;
-  gap: 0.35rem;
+  gap: max(0.25rem, calc(var(--stage-w, 640px) * 0.006));
   flex-wrap: wrap;
   justify-content: flex-end;
 }
@@ -167,7 +173,7 @@
   align-items: center;
   gap: 0.35em;
   font-family: var(--g-font);
-  font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+  font-size: max(0.7rem, calc(var(--stage-w, 640px) * 0.0115));
   line-height: 1;
   color: var(--g-cream);
   background: rgba(24, 22, 20, 0.88);
@@ -179,6 +185,8 @@
 
 .game-controls img {
   image-rendering: pixelated;
+  width: 1.3em;
+  height: auto;
 }
 
 .game-controls button:hover:not(:disabled),
@@ -201,7 +209,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: max(0.5rem, calc(var(--stage-w, 640px) * 0.014));
   text-align: center;
   line-height: 1.2;
 }
@@ -217,7 +225,7 @@
 }
 
 .game-subtitle {
-  font-size: clamp(1rem, 2.2vw, 1.6rem);
+  font-size: max(0.9rem, calc(var(--stage-w, 640px) * 0.019));
   color: var(--g-cream);
   text-shadow: 2px 2px 0 rgba(24, 22, 20, 0.7); /* taste-skill-ignore: pixel game UI per user brief */
 }
@@ -245,12 +253,12 @@
 }
 
 .game-menu-title {
-  font-size: clamp(1.15rem, 2.6vw, 1.8rem);
+  font-size: max(1rem, calc(var(--stage-w, 640px) * 0.021));
   color: var(--g-yellow);
 }
 
 .game-menu-note {
-  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+  font-size: max(0.8rem, calc(var(--stage-w, 640px) * 0.014));
   color: var(--g-shade);
   max-width: 34ch;
 }
@@ -264,7 +272,7 @@
 
 .game-cta {
   font-family: var(--g-font);
-  font-size: 1.25rem;
+  font-size: max(0.85rem, calc(var(--stage-w, 640px) * 0.0165));
   line-height: 1;
   background: var(--g-orange);
   color: var(--g-ink);
@@ -280,7 +288,7 @@
 
 .game-menu-row button:not(.game-cta) {
   font-family: var(--g-font);
-  font-size: 1.25rem;
+  font-size: max(0.8rem, calc(var(--stage-w, 640px) * 0.0155));
   line-height: 1;
   background: transparent;
   color: var(--g-cream);
@@ -303,7 +311,7 @@
 }
 
 .game-fired-grounds {
-  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  font-size: max(0.8rem, calc(var(--stage-w, 640px) * 0.015));
   color: var(--g-yellow);
   max-width: 46ch;
 }
@@ -312,34 +320,34 @@
   padding-bottom: 0.5rem;
 }
 
-/* --- Panels below the stage --------------------------------------------------------- */
-
-.game-dialog-area {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  max-width: 860px;
-  width: 100%;
-  margin-inline: auto;
-}
+/* --- In-field panels -------------------------------------------------------------
+   All interaction panels now live inside the stage overlay, so every word
+   of the game appears in the game field itself. Sizing scales off
+   --stage-w, which fit() keeps in sync with the canvas display width. ---- */
 
 .game-name-form {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: min(58%, 100%);
   border: 2px solid var(--g-shade);
-  padding: 1rem 1.25rem;
+  background: rgba(24, 22, 20, 0.92);
+  padding: 0.9em 1.1em;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.6em;
 }
 
 .game-name-form label {
-  font-size: 1.15rem;
+  font-size: max(0.75rem, calc(var(--stage-w, 640px) * 0.0135));
   color: var(--g-orange);
   line-height: 1.3;
 }
 
 .game-name-form input {
   font-family: var(--g-font);
-  font-size: 1.35rem;
+  font-size: max(0.85rem, calc(var(--stage-w, 640px) * 0.017));
   color: var(--g-cream);
   background: rgba(24, 22, 20, 0.9);
   border: 2px solid var(--g-shade);
@@ -354,29 +362,31 @@
 /* --- Cards (cases, perspectives) --------------------------------------------------------- */
 
 .game-cards {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 22%;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: max(0.4rem, calc(var(--stage-w, 640px) * 0.011));
 }
 
-@media (min-width: 720px) {
-  .game-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .game-cards:not(.game-perspectives) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.game-cards.game-perspectives {
+  left: 30.2%;
+  right: 3%;
+  top: 14%;
+  grid-template-columns: 1fr;
 }
 
 .game-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.3em;
   align-items: flex-start;
   text-align: left;
   background: rgba(24, 22, 20, 0.9);
   border: 2px solid var(--g-shade);
-  padding: 0.9rem 1rem;
+  padding: 0.7em 0.9em;
   cursor: pointer;
   line-height: 1.2;
 }
@@ -388,46 +398,57 @@
 
 .game-card-thumb {
   image-rendering: pixelated;
-  width: 96px;
-  height: 64px;
+  width: 24%;
+  min-width: 48px;
+  height: auto;
+  aspect-ratio: 3 / 2;
 }
 
 .game-card-label {
-  font-size: 1.2rem;
+  font-size: max(0.8rem, calc(var(--stage-w, 640px) * 0.0155));
   color: var(--g-cream);
 }
 
 .game-card-note {
-  font-size: 1.05rem;
+  font-size: max(0.7rem, calc(var(--stage-w, 640px) * 0.0125));
   color: var(--g-shade);
 }
 
 .game-card-cta {
-  font-size: 1.05rem;
+  font-size: max(0.7rem, calc(var(--stage-w, 640px) * 0.0125));
   color: var(--g-orange);
 }
 
 /* --- Case intro ----------------------------------------------------------------------------- */
 
 .game-case-intro {
+  position: absolute;
+  left: 30.2%;
+  top: 30%;
+  width: 67.5%;
   border: 2px solid var(--g-shade);
-  padding: 1rem 1.25rem;
+  background: rgba(24, 22, 20, 0.92);
+  padding: 1em 1.2em;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.7em;
 }
 
 .game-case-intro p {
-  font-size: 1.25rem;
+  font-size: max(0.85rem, calc(var(--stage-w, 640px) * 0.016));
   line-height: 1.3;
 }
 
-/* --- Choices ---------------------------------------------------------------------------------- */
+/* --- Choices: stacked in the dialogue's safe area -------------------------------------------- */
 
 .game-choices {
+  position: absolute;
+  left: 30.2%;
+  bottom: 2.5%;
+  width: 67.5%;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: max(0.3rem, calc(var(--stage-w, 640px) * 0.007));
 }
 
 .game-choices .game-speaker {
@@ -436,13 +457,13 @@
 
 .game-choice {
   font-family: var(--g-font);
-  font-size: 1.25rem;
+  font-size: max(0.8rem, calc(var(--stage-w, 640px) * 0.0155));
   line-height: 1.2;
   text-align: left;
   background: rgba(24, 22, 20, 0.9);
   color: var(--g-cream);
   border: 2px solid var(--g-shade);
-  padding: 0.7em 0.9em;
+  padding: 0.55em 0.8em;
   cursor: pointer;
 }
 
@@ -452,19 +473,27 @@
   color: var(--g-orange);
 }
 
-/* --- Ending ------------------------------------------------------------------------------------ */
+/* --- Ending: centered card in the field ------------------------------------------------------- */
 
 .game-ending {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(64%, 100%);
+  max-height: 94%;
+  overflow-y: auto;
   border: 2px solid var(--g-orange);
-  padding: 1.25rem 1.5rem;
+  background: rgba(24, 22, 20, 0.94);
+  padding: 1.1em 1.4em;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.6em;
   align-items: flex-start;
 }
 
 .game-ending-title {
-  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-size: max(1rem, calc(var(--stage-w, 640px) * 0.023));
   color: var(--g-yellow);
   line-height: 1.1;
   margin: 0;

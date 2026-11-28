@@ -29,3 +29,4 @@ dist-ssr
 # source materials kept outside the repo
 ACF downloads/
 Photos and linkedin team/
+tmp-*.mjs

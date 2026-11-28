@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import task1 from "../data/task1.json";
+import { useChartTip, ChartFrame } from "./ChartKit";
 
 /* ---------------------------------------------------------------------------
    The Task 01 explorer.
@@ -231,9 +232,12 @@ function whereInReport(model: ModelId, outlier: OutlierId, start: number, end: n
   return "Not in the report: computed with the same method";
 }
 
-/* --- charts --------------------------------------------------------------------- */
+/* --- charts ---------------------------------------------------------------------
+   Every chart reacts to the pointer: a tooltip with the exact values and a
+   highlight on the hovered element. Tooltips use the shared ChartKit. ---- */
 
 function CiChart({ t }: { t: TestStats }) {
+  const { tip, show, hide } = useChartTip();
   if (t.caar === null || t.ciLo === null || t.ciHi === null) return null;
   const lo = t.ciLo * 100;
   const hi = t.ciHi * 100;
@@ -244,35 +248,55 @@ function CiChart({ t }: { t: TestStats }) {
   const x = (v: number) => 20 + ((v + pad) / (2 * pad)) * (W - 40);
   const zero = x(0);
   return (
-    <svg
-      className="ex-chart"
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label={`CAAR ${pct(t.caar)} with 95% confidence interval from ${pct(t.ciLo)} to ${pct(t.ciHi)}`}
-    >
-      <line className="gridline" x1={0} y1={H / 2} x2={W} y2={H / 2} />
-      <line className="zero-line" x1={zero} y1={12} x2={zero} y2={H - 12} />
-      <line
-        x1={x(lo)}
-        y1={H / 2}
-        x2={x(hi)}
-        y2={H / 2}
-        stroke="var(--border-strong)"
-        strokeWidth={2}
-      />
-      <line x1={x(lo)} y1={H / 2 - 7} x2={x(lo)} y2={H / 2 + 7} stroke="var(--border-strong)" strokeWidth={2} />
-      <line x1={x(hi)} y1={H / 2 - 7} x2={x(hi)} y2={H / 2 + 7} stroke="var(--border-strong)" strokeWidth={2} />
-      <circle cx={x(caar)} cy={H / 2} r={5} fill="var(--accent-primary)" />
-      <text className="axis-label" x={x(lo)} y={H - 4} textAnchor="middle">
-        {pct(t.ciLo)}
-      </text>
-      <text className="axis-label" x={x(hi)} y={H - 4} textAnchor="middle">
-        {pct(t.ciHi)}
-      </text>
-      <text className="axis-label" x={zero} y={12} textAnchor="middle">
-        0
-      </text>
-    </svg>
+    <ChartFrame tip={tip} label={`CAAR ${pct(t.caar)} with 95% confidence interval from ${pct(t.ciLo)} to ${pct(t.ciHi)}`}>
+      <svg
+        className="ex-chart"
+        viewBox={`0 0 ${W} ${H}`}
+      >
+        <line className="gridline" x1={0} y1={H / 2} x2={W} y2={H / 2} />
+        <line className="zero-line" x1={zero} y1={12} x2={zero} y2={H - 12} />
+        <line
+          x1={x(lo)}
+          y1={H / 2}
+          x2={x(hi)}
+          y2={H / 2}
+          stroke="var(--border-strong)"
+          strokeWidth={2}
+        />
+        <line x1={x(lo)} y1={H / 2 - 7} x2={x(lo)} y2={H / 2 + 7} stroke="var(--border-strong)" strokeWidth={2} />
+        <line x1={x(hi)} y1={H / 2 - 7} x2={x(hi)} y2={H / 2 + 7} stroke="var(--border-strong)" strokeWidth={2} />
+        <circle
+          cx={x(caar)}
+          cy={H / 2}
+          r={tip ? 7 : 5}
+          fill="var(--accent-primary)"
+        />
+        <text className="axis-label" x={x(lo)} y={H - 4} textAnchor="middle">
+          {pct(t.ciLo)}
+        </text>
+        <text className="axis-label" x={x(hi)} y={H - 4} textAnchor="middle">
+          {pct(t.ciHi)}
+        </text>
+        <text className="axis-label" x={zero} y={12} textAnchor="middle">
+          0
+        </text>
+        <rect
+          x={Math.min(x(lo), x(caar)) - 12}
+          y={0}
+          width={Math.max(x(hi), x(caar)) - Math.min(x(lo), x(caar)) + 24}
+          height={H}
+          fill="transparent"
+          onMouseMove={(e) =>
+            show(e, [
+              `CAAR ${pct(t.caar)}`,
+              `95% CI [${pct(t.ciLo)}, ${pct(t.ciHi)}]`,
+              `N ${t.n} · p = ${p3(t.p)}`,
+            ])
+          }
+          onMouseLeave={hide}
+        />
+      </svg>
+    </ChartFrame>
   );
 }
 
@@ -287,6 +311,8 @@ function PathChart({
   start: number;
   end: number;
 }) {
+  const { tip, show, hide } = useChartTip();
+  const [hoverDay, setHoverDay] = useState<number | null>(null);
   const W = 720;
   const H = 260;
   const padL = 44;
@@ -305,67 +331,110 @@ function PathChart({
     .filter((p) => p.caar !== null)
     .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.day).toFixed(1)},${y(p.caar).toFixed(1)}`)
     .join(" ");
+  const colW = (W - padL - padR) / 21;
   return (
-    <svg
-      className="ex-chart"
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Average abnormal return per event day with the cumulative CAAR"
-    >
-      <rect
-        className="window-band"
-        x={x(start)}
-        y={padT}
-        width={x(end) - x(start)}
-        height={H - padT - padB}
-      />
-      <line className="zero-line" x1={padL} y1={y(0)} x2={W - padR} y2={y(0)} />
-      {[-0.02, 0.02].map((g) => (
-        <line key={g} className="gridline" x1={padL} y1={y(g)} x2={W - padR} y2={y(g)} />
-      ))}
-      {aar.map((v) => {
-        if (v.aar === null) return null;
-        const yy = y(0);
-        const h = Math.abs(y(v.aar) - yy);
-        return (
-          <rect
-            key={v.day}
-            className={v.aar >= 0 ? "bar-pos" : "bar-neg"}
-            x={x(v.day) - bw / 2}
-            y={v.aar >= 0 ? y(v.aar) : yy}
-            width={bw}
-            height={Math.max(h, 1)}
+    <ChartFrame tip={tip} label="Average abnormal return per event day with the cumulative CAAR">
+      <svg
+        className="ex-chart"
+        viewBox={`0 0 ${W} ${H}`}
+      >
+        <rect
+          className="window-band"
+          x={x(start)}
+          y={padT}
+          width={x(end) - x(start)}
+          height={H - padT - padB}
+        />
+        <line className="zero-line" x1={padL} y1={y(0)} x2={W - padR} y2={y(0)} />
+        {[-0.02, 0.02].map((g) => (
+          <line key={g} className="gridline" x1={padL} y1={y(g)} x2={W - padR} y2={y(g)} />
+        ))}
+        {hoverDay !== null && (
+          <line
+            className="hover-guide"
+            x1={x(hoverDay)}
+            y1={padT}
+            x2={x(hoverDay)}
+            y2={H - padB}
           />
-        );
-      })}
-      <path className="series" d={caarLine} />
-      {DAYS.filter((d) => d % 5 === 0 || d === 0).map((d) => (
-        <text key={d} className="axis-label" x={x(d)} y={H - 8} textAnchor="middle">
-          {d === 0 ? "0" : d > 0 ? `+${d}` : String(d).replace("-", MINUS)}
+        )}
+        {aar.map((v) => {
+          if (v.aar === null) return null;
+          const yy = y(0);
+          const h = Math.abs(y(v.aar) - yy);
+          const isHover = hoverDay === v.day;
+          return (
+            <rect
+              key={v.day}
+              className={isHover ? "bar-hover" : v.aar >= 0 ? "bar-pos" : "bar-neg"}
+              x={x(v.day) - bw / 2}
+              y={v.aar >= 0 ? y(v.aar) : yy}
+              width={bw}
+              height={Math.max(h, 1)}
+            />
+          );
+        })}
+        <path className="series" d={caarLine} />
+        {hoverDay !== null && (
+          <circle
+            cx={x(hoverDay)}
+            cy={y(caarPath[hoverDay + 10]?.caar ?? 0)}
+            r={4}
+            fill="var(--accent-primary)"
+          />
+        )}
+        {DAYS.filter((d) => d % 5 === 0 || d === 0).map((d) => (
+          <text key={d} className="axis-label" x={x(d)} y={H - 8} textAnchor="middle">
+            {d === 0 ? "0" : d > 0 ? `+${d}` : String(d).replace("-", MINUS)}
+          </text>
+        ))}
+        <text className="axis-label" x={padL - 6} y={y(maxAbs * 0.8) + 3} textAnchor="end">
+          {pct(maxAbs * 0.8, 0)}
         </text>
-      ))}
-      <text className="axis-label" x={padL - 6} y={y(maxAbs * 0.8) + 3} textAnchor="end">
-        {pct(maxAbs * 0.8, 0)}
-      </text>
-      <text className="axis-label" x={padL - 6} y={y(0) + 3} textAnchor="end">
-        0%
-      </text>
-      <text className="axis-label" x={padL - 6} y={y(-maxAbs * 0.8) + 3} textAnchor="end">
-        {pct(-maxAbs * 0.8, 0)}
-      </text>
-    </svg>
+        <text className="axis-label" x={padL - 6} y={y(0) + 3} textAnchor="end">
+          0%
+        </text>
+        <text className="axis-label" x={padL - 6} y={y(-maxAbs * 0.8) + 3} textAnchor="end">
+          {pct(-maxAbs * 0.8, 0)}
+        </text>
+        {aar.map((v) => (
+          <rect
+            key={`hit-${v.day}`}
+            x={x(v.day) - colW / 2}
+            y={padT}
+            width={colW}
+            height={H - padT - padB}
+            fill="transparent"
+            onMouseMove={(e) => {
+              setHoverDay(v.day);
+              const caar = caarPath[v.day + 10]?.caar ?? null;
+              show(e, [
+                `Day ${v.day === 0 ? "0" : v.day > 0 ? `+${v.day}` : String(v.day).replace("-", MINUS)}`,
+                `AAR ${pct(v.aar)}`,
+                `t = ${num(v.t, 2)}`,
+                `CAAR from day ${MINUS}10: ${pct(caar)}`,
+              ]);
+            }}
+            onMouseLeave={() => {
+              setHoverDay(null);
+              hide();
+            }}
+          />
+        ))}
+      </svg>
+    </ChartFrame>
   );
 }
 
 function CarBars({
   cars,
   mean,
-  droppedIds,
 }: {
-  cars: { id: number; label: string; car: number | null; dropped: boolean; note?: string }[];
+  cars: { id: number; label: string; car: number | null; dropped: boolean; note?: string; original?: number | null }[];
   mean: number | null;
-  droppedIds: Set<number>;
 }) {
+  const { tip, show, hide } = useChartTip();
+  const [hoverId, setHoverId] = useState<number | null>(null);
   const W = 720;
   const rowH = 13;
   const H = cars.length * rowH + 24;
@@ -375,65 +444,92 @@ function CarBars({
   const x0 = padL + ((maxAbs) / (2 * maxAbs)) * (W - padL - padR);
   const x = (v: number) => padL + ((v + maxAbs) / (2 * maxAbs)) * (W - padL - padR);
   return (
-    <svg
-      className="ex-chart"
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Per-deal cumulative abnormal returns, sorted"
-    >
-      <line className="zero-line" x1={x0} y1={4} x2={x0} y2={H - 20} />
-      {mean !== null && (
-        <line className="mean-line" x1={x(mean)} y1={4} x2={x(mean)} y2={H - 20} />
-      )}
-      {cars.map((c, i) => {
-        const cy = i * rowH + 10;
-        const v = c.car ?? 0;
-        const w = Math.abs(x(v) - x0);
-        return (
-          <g key={c.id}>
-            <text className="axis-label" x={padL - 8} y={cy + 3.5} textAnchor="end">
-              {c.label}
-            </text>
-            <rect
-              className={c.dropped ? "bar-dropped" : v >= 0 ? "bar-pos" : "bar-neg"}
-              x={v >= 0 ? x0 : x0 - w}
-              y={cy - 3}
-              width={Math.max(w, 1)}
-              height={6}
-            />
-            <text
-              className="axis-label"
-              x={W - padR + 52}
-              y={cy + 3.5}
-              textAnchor="end"
-              fill={c.dropped ? "var(--text-muted)" : "var(--text-secondary)"}
-            >
-              {pct(c.car)}
-            </text>
-          </g>
-        );
-      })}
-      <text className="axis-label" x={padL - 8} y={H - 6} textAnchor="end">
-        deal (day 0)
-      </text>
-      <text className="axis-label" x={x0} y={H - 6} textAnchor="middle">
-        0
-      </text>
-      {droppedIds.size > 0 && (
+    <ChartFrame tip={tip} label="Per-deal cumulative abnormal returns, sorted">
+      <svg
+        className="ex-chart"
+        viewBox={`0 0 ${W} ${H}`}
+      >
+        <line className="zero-line" x1={x0} y1={4} x2={x0} y2={H - 20} />
+        {mean !== null && (
+          <line className="mean-line" x1={x(mean)} y1={4} x2={x(mean)} y2={H - 20} />
+        )}
+        {cars.map((c, i) => {
+          const cy = i * rowH + 10;
+          const v = c.car ?? 0;
+          const w = Math.abs(x(v) - x0);
+          const isHover = hoverId === c.id;
+          return (
+            <g key={c.id}>
+              <text
+                className="axis-label"
+                x={padL - 8}
+                y={cy + 3.5}
+                textAnchor="end"
+                fill={isHover ? "var(--text-primary)" : undefined}
+              >
+                {c.label}
+              </text>
+              <rect
+                className={isHover ? "bar-hover" : c.dropped ? "bar-dropped" : v >= 0 ? "bar-pos" : "bar-neg"}
+                x={v >= 0 ? x0 : x0 - w}
+                y={cy - 3}
+                width={Math.max(w, 1)}
+                height={6}
+              />
+              <text
+                className="axis-label"
+                x={W - padR + 52}
+                y={cy + 3.5}
+                textAnchor="end"
+                fill={c.dropped ? "var(--text-muted)" : "var(--text-secondary)"}
+              >
+                {pct(c.car)}
+              </text>
+            </g>
+          );
+        })}
+        <text className="axis-label" x={padL - 8} y={H - 6} textAnchor="end">
+          deal (day 0)
+        </text>
+        <text className="axis-label" x={x0} y={H - 6} textAnchor="middle">
+          0
+        </text>
         <text className="axis-label" x={W - padR + 52} y={H - 6} textAnchor="end">
           CAR
         </text>
-      )}
-      {droppedIds.size === 0 && (
-        <text className="axis-label" x={W - padR + 52} y={H - 6} textAnchor="end">
-          CAR
-        </text>
-      )}
-    </svg>
+        {cars.map((c, i) => (
+          <rect
+            key={`hit-${c.id}`}
+            x={0}
+            y={i * rowH}
+            width={W}
+            height={rowH}
+            fill="transparent"
+            onMouseMove={(e) => {
+              setHoverId(c.id);
+              show(e, [
+                `Deal ${String(c.id).padStart(2, "0")} · ${c.label.split(" · ")[0].slice(3)} ${c.label.split(" · ")[1] ?? ""}`,
+                `CAR ${pct(c.car)}`,
+                c.dropped ? "dropped by the current rule" : null,
+                c.original !== null && c.original !== undefined
+                  ? `winsorized from ${pct(c.original)}`
+                  : null,
+              ]);
+            }}
+            onMouseLeave={() => {
+              setHoverId(null);
+              hide();
+            }}
+          />
+        ))}
+      </svg>
+    </ChartFrame>
   );
 }
 
 function ScatterChart({ walk }: { walk: WalkModel }) {
+  const { tip, show, hide } = useChartTip();
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const W = 560;
   const H = 340;
   const padL = 44;
@@ -450,28 +546,53 @@ function ScatterChart({ walk }: { walk: WalkModel }) {
   const a = walk.a ?? 0;
   const b = walk.b ?? 1;
   return (
-    <svg
-      className="ex-chart"
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Estimation-window stock returns against S&P 500 returns with the fitted line"
-    >
-      <line className="zero-line" x1={padL} y1={y(0)} x2={W - padR} y2={y(0)} />
-      <line className="zero-line" x1={x(0)} y1={padT} x2={x(0)} y2={H - padB} />
-      {walk.scatter.map((p, i) => (
-        <circle key={i} className="scatter-dot" cx={x(p[0] ?? 0)} cy={y(p[1] ?? 0)} r={1.8} />
-      ))}
-      <path
-        className="fit-line"
-        d={`M${x(min)},${y(a + b * min)}L${x(max)},${y(a + b * max)}`}
-      />
-      <text className="axis-label" x={W - padR} y={H - 8} textAnchor="end">
-        S&P 500 return
-      </text>
-      <text className="axis-label" x={8} y={padT + 4}>
-        stock return
-      </text>
-    </svg>
+    <ChartFrame tip={tip} label="Estimation-window stock returns against S&P 500 returns with the fitted line">
+      <svg
+        className="ex-chart"
+        viewBox={`0 0 ${W} ${H}`}
+      >
+        <line className="zero-line" x1={padL} y1={y(0)} x2={W - padR} y2={y(0)} />
+        <line className="zero-line" x1={x(0)} y1={padT} x2={x(0)} y2={H - padB} />
+        {walk.scatter.map((p, i) => (
+          <circle
+            key={i}
+            className={hoverIdx === i ? "scatter-dot is-hover" : "scatter-dot"}
+            cx={x(p[0] ?? 0)}
+            cy={y(p[1] ?? 0)}
+            r={hoverIdx === i ? 4 : 1.8}
+          />
+        ))}
+        <path
+          className="fit-line"
+          d={`M${x(min)},${y(a + b * min)}L${x(max)},${y(a + b * max)}`}
+        />
+        <text className="axis-label" x={W - padR} y={H - 8} textAnchor="end">
+          S&P 500 return
+        </text>
+        <text className="axis-label" x={8} y={padT + 4}>
+          stock return
+        </text>
+        {walk.scatter.map((p, i) => (
+          <circle
+            key={`hit-${i}`}
+            cx={x(p[0] ?? 0)}
+            cy={y(p[1] ?? 0)}
+            r={6}
+            fill="transparent"
+            onMouseMove={(e) => {
+              setHoverIdx(i);
+              show(e, [
+                `Market ${pct(p[0], 2)} · Stock ${pct(p[1], 2)}`,
+              ]);
+            }}
+            onMouseLeave={() => {
+              setHoverIdx(null);
+              hide();
+            }}
+          />
+        ))}
+      </svg>
+    </ChartFrame>
   );
 }
 
@@ -867,11 +988,7 @@ export default function Task1Explorer() {
             few deals can move it.
           </p>
         </div>
-        <CarBars
-          cars={perDealCars}
-          mean={t?.caar ?? null}
-          droppedIds={new Set(entry?.madDrops ?? [])}
-        />
+        <CarBars cars={perDealCars} mean={t?.caar ?? null} />
         <div className="ex-chart-labels">
           <span>amber line: the CAAR for the current settings</span>
           {outlier === "mad" && <span>hollow bars: dropped by the MAD rule</span>}

@@ -111,10 +111,11 @@ export default function Task3() {
             <p>
               <button
                 type="button"
-                className="action"
+                className="boardroom-cta"
                 onClick={() => setPlaying(true)}
               >
                 Enter The Boardroom
+                <span aria-hidden="true">→</span>
               </button>
             </p>
           )}

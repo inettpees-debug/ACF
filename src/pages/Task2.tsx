@@ -1,4 +1,5 @@
 import TaskPageLayout, { Kpi } from "../components/TaskPageLayout";
+import { Task2Scatter, Task2Coefficients } from "../components/Task2Charts";
 import { tasks } from "../data/site";
 import { usePageTitle } from "../hooks";
 
@@ -159,34 +160,26 @@ export default function Task2() {
       </section>
 
       <section className="task-section">
-        <h2 className="enter">Figures from the report</h2>
-        <div className="stage-grid enter">
-          <div className="stage-main">
-            <figure className="report-figure">
-              <img
-                src="/figures/task2-pay-vs-size.png"
-                alt="Scatter of log compensation against firm size with the fitted pay-size relationship"
-                loading="lazy"
-              />
-              <figcaption>
-                Pay and firm size. Reproduced from the group&apos;s report
-                (Figure 1).
-              </figcaption>
-            </figure>
-          </div>
-          <div className="stage-main">
-            <figure className="report-figure">
-              <img
-                src="/figures/task2-sensitivity.png"
-                alt="Sensitivity of the estimated relationships to winsorizing and estimator choice"
-                loading="lazy"
-              />
-              <figcaption>
-                Sensitivity of the estimates. Reproduced from the group&apos;s
-                report (Figure 2).
-              </figcaption>
-            </figure>
-          </div>
+        <h2 className="enter">The pay-size relation</h2>
+        <p className="task-paragraph enter">
+          Redrawn from the group&apos;s analysis output in the same style as
+          the Task 01 explorer. Panel B winsorizes all variables at the 1st
+          and 99th percentiles, which is the specification the report trusts.
+        </p>
+        <div className="ex-view enter">
+          <Task2Scatter />
+        </div>
+      </section>
+
+      <section className="task-section">
+        <h2 className="enter">Estimates across specifications</h2>
+        <p className="task-paragraph enter">
+          The profitability coefficient is the one that moves; the size
+          elasticity is the one that stays. Firm-clustered 95% confidence
+          intervals, as in the report.
+        </p>
+        <div className="ex-view enter">
+          <Task2Coefficients />
         </div>
       </section>
     </TaskPageLayout>
