@@ -45,14 +45,12 @@ function fmt(v: number, digits = 2): string {
 
 function ScatterPanel({
   spec,
-  title,
   show,
   hide,
   onHover,
   hoverIdx,
 }: {
   spec: ChartSpec;
-  title: string;
   show: ReturnType<typeof useChartTip>["show"];
   hide: ReturnType<typeof useChartTip>["hide"];
   onHover: (i: number | null) => void;
@@ -62,7 +60,7 @@ function ScatterPanel({
   const H = 300;
   const padL = 40;
   const padR = 12;
-  const padT = 26;
+  const padT = 14;
   const padB = 34;
   const [x0d, x1d] = spec.xDomain;
   const [y0d, y1d] = spec.yDomain;
@@ -71,9 +69,6 @@ function ScatterPanel({
   const fitAt = (v: number) => spec.slope * v + spec.intercept;
   return (
     <svg className="ex-chart" viewBox={`0 0 ${W} ${H}`} style={{ background: "var(--bg-surface-2)", borderRadius: 4 }}>
-      <text x={padL} y={16} className="axis-label" fontSize={11} fill="var(--text-primary)">
-        {title}
-      </text>
       <line className="zero-line" x1={padL} y1={y(0)} x2={W - padR} y2={y(0)} />
       <line className="zero-line" x1={x(0)} y1={padT} x2={x(0)} y2={H - padB} />
       {spec.yTicks.map((v) => (
@@ -144,22 +139,26 @@ export function Task2Scatter() {
       label="The pay-size relation: log compensation against profitability, raw and winsorized"
     >
       <div className="chart-duo">
-        <ScatterPanel
-          spec={charts.raw}
-          title="A · Raw regression variables"
-          show={show}
-          hide={hide}
-          onHover={setHoverIdx}
-          hoverIdx={hoverIdx}
-        />
-        <ScatterPanel
-          spec={charts.cap}
-          title="B · Variables capped at 1% and 99%"
-          show={show}
-          hide={hide}
-          onHover={setHoverIdx}
-          hoverIdx={hoverIdx}
-        />
+        <div className="chart-panel">
+          <ScatterPanel
+            spec={charts.raw}
+            show={show}
+            hide={hide}
+            onHover={setHoverIdx}
+            hoverIdx={hoverIdx}
+          />
+          <p className="chart-caption">A · Raw regression variables</p>
+        </div>
+        <div className="chart-panel">
+          <ScatterPanel
+            spec={charts.cap}
+            show={show}
+            hide={hide}
+            onHover={setHoverIdx}
+            hoverIdx={hoverIdx}
+          />
+          <p className="chart-caption">B · Variables capped at 1% and 99%</p>
+        </div>
       </div>
       <div className="ex-chart-labels">
         <span>grey dots: {charts.meta.nShown} of {charts.meta.nFull.toLocaleString()} observations shown (every {charts.meta.step}th)</span>
@@ -180,10 +179,10 @@ export function Task2Coefficients() {
   const { tip, show, hide } = useChartTip();
   const [hover, setHover] = useState<string | null>(null);
   const W = 720;
-  const H = 250;
+  const H = 234;
   const padL = 190;
   const padR = 14;
-  const padT = 30;
+  const padT = 16;
   const padB = 30;
   const panelW = (W - padL - padR) / 2 - 14;
   const rowH = 36;
@@ -198,9 +197,6 @@ export function Task2Coefficients() {
           const x = (v: number) => px + ((v - panel.domain[0]) / (panel.domain[1] - panel.domain[0])) * panelW;
           return (
             <g key={panel.key}>
-              <text className="axis-label" x={px + panelW / 2} y={14} textAnchor="middle" fontSize={11} fill="var(--text-primary)">
-                {panel.title}
-              </text>
               <line className="zero-line" x1={px} y1={H - padB} x2={px + panelW} y2={H - padB} />
               {panel.ticks.map((v) => (
                 <text key={v} className="axis-label" x={x(v)} y={H - padB + 14} textAnchor="middle">
@@ -268,6 +264,11 @@ export function Task2Coefficients() {
           }),
         )}
       </svg>
+      <div className="ex-chart-labels">
+        <span>left panel: profitability coefficient</span>
+        <span>right panel: size elasticity</span>
+        <span>amber dot: point estimate · whiskers: firm-clustered 95% CI</span>
+      </div>
     </ChartFrame>
   );
 }

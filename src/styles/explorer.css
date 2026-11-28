@@ -421,3 +421,18 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Panel captions sit below the chart, never on the picture */
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.chart-caption {
+  font-family: var(--font-mono); /* taste-skill-ignore: brand rulebook: JetBrains Mono terminal labels */
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: 0;
+}

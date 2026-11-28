@@ -71,7 +71,7 @@ export default function SiteFooter() {
           <ul>
             <li>Advanced Corporate Finance</li>
             <li>Prof. Dr. Burcin Yurtoglu</li>
-            <li>Master in Entrepreneurship</li>
+            <li>Master Programme</li>
             <li>WHU – Otto Beisheim School of Management</li>
           </ul>
         </div>

@@ -45,7 +45,7 @@ export default function Home() {
             </a>
           </div>
           <p className="hero-meta mono">
-            MASTER IN ENTREPRENEURSHIP · GROUP PROJECT · 2026
+            MASTER PROGRAMME · GROUP PROJECT · 2026
           </p>
         </div>
       </section>

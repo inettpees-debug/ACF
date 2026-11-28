@@ -1,7 +1,7 @@
 # The Corporate Decision Lab
 
 A group submission website for **Advanced Corporate Finance** (Prof. Dr. Burcin Yurtoglu,
-Master in Entrepreneurship, deadline December 21, 2026).
+Master Programme, deadline December 21, 2026).
 
 **Business decisions. Evidence. Responsibility.** — three assignment tasks on five pages:
 

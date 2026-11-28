@@ -110,7 +110,7 @@ export const teamMembers: TeamMember[] = [
 ];
 
 export const facts: { label: string; value: string }[] = [
-  { label: "Program", value: "Master in Entrepreneurship" },
+  { label: "Program", value: "Master Programme" },
   { label: "Course", value: "Advanced Corporate Finance" },
   { label: "Supervisor", value: "Prof. Dr. Burcin Yurtoglu" },
   { label: "Submission deadline", value: "December 21, 2026" },
