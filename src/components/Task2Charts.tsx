@@ -92,7 +92,13 @@ function ScatterPanel({
       <text className="axis-label" x={W - padR} y={H - 4} textAnchor="end">
         Net income / total assets
       </text>
-      <text className="axis-label" x={6} y={padT - 8}>
+      <text
+        className="axis-label"
+        transform={`rotate(-90 12 ${padT + (H - padT - padB) / 2})`}
+        x={12}
+        y={padT + (H - padT - padB) / 2}
+        textAnchor="middle"
+      >
         Log annual compensation
       </text>
       {spec.points.map((p, i) => (

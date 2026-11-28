@@ -48,17 +48,22 @@ export default function SiteFooter() {
         <div className="footer-col">
           <h2>Documents</h2>
           <ul>
-            <li>
-              {documents["task-3"].docx ? (
-                <a href={`/documents/${documents["task-3"].docx}`} download>
-                  Task 03 essay (DOCX)
-                </a>
-              ) : (
-                <span>Task 03 essay</span>
-              )}
-            </li>
-            <li>Task 01 write-up (pending)</li>
-            <li>Task 02 write-up (pending)</li>
+            {(["task-1", "task-2", "task-3"] as const).map((id) => {
+              const doc = documents[id];
+              const file = doc.pdf ?? doc.docx;
+              const ext = doc.pdf ? "PDF" : "DOCX";
+              return (
+                <li key={id}>
+                  {file ? (
+                    <a href={`/documents/${file}`} download>
+                      {doc.label} ({ext})
+                    </a>
+                  ) : (
+                    <span>{doc.label} (pending)</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
         <div className="footer-col">

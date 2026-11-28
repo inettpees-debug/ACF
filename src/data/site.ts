@@ -133,13 +133,13 @@ export interface DocumentSpec {
 export const documents: Record<string, DocumentSpec> = {
   "task-1": {
     id: "task-1",
-    label: "Task 01 · Event study report (PDF)",
+    label: "Task 01 · Event study report",
     docx: null,
     pdf: "Task-01-Event-Study.pdf",
   },
   "task-2": {
     id: "task-2",
-    label: "Task 02 · CEO compensation report (DOCX)",
+    label: "Task 02 · CEO compensation report",
     docx: "Task-02-CEO-Compensation.docx",
     pdf: null,
   },
