@@ -16,7 +16,10 @@ export interface TipState {
 export function useChartTip() {
   const [tip, setTip] = useState<TipState | null>(null);
   const show = (e: MouseEvent<SVGElement>, lines: (string | null)[]) => {
-    const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
+    // Coordinates relative to the chart frame (which may hold several svgs,
+    // e.g. the Task 02 scatter pair), so the tip always follows the pointer.
+    const frame = (e.currentTarget as Element).closest(".chart-frame");
+    const rect = (frame ?? e.currentTarget.ownerSVGElement)?.getBoundingClientRect();
     if (!rect) return;
     const x = Math.min(Math.max(e.clientX - rect.left, 60), rect.width - 60);
     const y = Math.max(e.clientY - rect.top, 0);

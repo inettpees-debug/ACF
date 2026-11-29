@@ -235,15 +235,11 @@
   height: auto;
 }
 
-/* Winner card from the pack: presented on a cream backing so its black
-   pixel lettering stays readable on the dark panel. */
+/* Winner card from the pack: transparent cut-out, shown as-is. The badge
+   artwork is an opaque orange card, so it reads on the dark panel alone. */
 .game-winner-img {
-  width: min(64%, 560px);
+  width: min(52%, 480px);
   height: auto;
-  background: var(--g-cream);
-  border: 2px solid var(--g-orange);
-  padding: 0.75rem;
-  box-sizing: border-box;
 }
 
 /* --- Menus over the stage ------------------------------------------------------------ */

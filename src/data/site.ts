@@ -104,7 +104,7 @@ export interface TeamMember {
 export const teamMembers: TeamMember[] = [
   { name: "Henric Areschoug", photo: null, linkedin: "https://www.linkedin.com/in/alexanderareschoug/" },
   { name: "Yibai Chen", photo: "yibai-chen.jpg", linkedin: "https://www.linkedin.com/in/franceschan/" },
-  { name: "Felix Dimmerling", photo: null, linkedin: "https://www.linkedin.com/in/felixdimmerling/" },
+  { name: "Felix Dimmerling", photo: "felix-dimmerling.jpg", linkedin: "https://www.linkedin.com/in/felixdimmerling/" },
   { name: "Pascal Hardt", photo: "pascal-hardt.jpg", linkedin: "https://www.linkedin.com/in/pascal-hardt/" },
   { name: "Inett Pees", photo: "inett-pees.jpg", linkedin: "https://www.linkedin.com/in/inett-pees-607aa9234/" },
 ];
@@ -134,20 +134,20 @@ export const documents: Record<string, DocumentSpec> = {
   "task-1": {
     id: "task-1",
     label: "Task 01 · Event study report",
-    docx: null,
+    docx: "Task-01-Event-Study.docx",
     pdf: "Task-01-Event-Study.pdf",
   },
   "task-2": {
     id: "task-2",
     label: "Task 02 · CEO compensation report",
     docx: "Task-02-CEO-Compensation.docx",
-    pdf: null,
+    pdf: "Task-02-CEO-Compensation.pdf",
   },
   "task-3": {
     id: "task-3",
     label: "Task 03 · CSR essay",
     docx: "Task-03-CSR-Essay.docx",
-    pdf: null,
+    pdf: "Task-03-CSR-Essay.pdf",
   },
 };
 

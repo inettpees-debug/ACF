@@ -50,14 +50,24 @@ export default function SiteFooter() {
           <ul>
             {(["task-1", "task-2", "task-3"] as const).map((id) => {
               const doc = documents[id];
-              const file = doc.pdf ?? doc.docx;
-              const ext = doc.pdf ? "PDF" : "DOCX";
+              const files = [
+                doc.pdf ? { href: `/documents/${doc.pdf}`, ext: "PDF" } : null,
+                doc.docx ? { href: `/documents/${doc.docx}`, ext: "DOCX" } : null,
+              ].filter((f): f is { href: string; ext: string } => f !== null);
               return (
                 <li key={id}>
-                  {file ? (
-                    <a href={`/documents/${file}`} download>
-                      {doc.label} ({ext})
-                    </a>
+                  {files.length > 0 ? (
+                    <>
+                      {doc.label}{" "}
+                      {files.map((f, i) => (
+                        <span key={f.ext}>
+                          {i > 0 && " · "}
+                          <a href={f.href} download>
+                            {f.ext}
+                          </a>
+                        </span>
+                      ))}
+                    </>
                   ) : (
                     <span>{doc.label} (pending)</span>
                   )}

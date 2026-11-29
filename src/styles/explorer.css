@@ -436,3 +436,30 @@
   color: var(--text-muted);
   margin: 0;
 }
+
+/* --- Sidebar layout: controls stay visible while the views respond ---------- */
+
+.explorer-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .explorer-layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .explorer-layout .ex-controls {
+    position: sticky;
+    top: calc(var(--nav-h) + 1rem);
+    max-height: calc(100vh - var(--nav-h) - 2rem);
+    overflow-y: auto;
+  }
+}
+
+.explorer-layout .ex-controls {
+  box-sizing: border-box;
+}

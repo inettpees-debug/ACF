@@ -703,13 +703,14 @@ export default function Task1Explorer() {
   return (
     <div className="explorer">
       <p className="explorer-note">
-        This page accompanies the Task 1 report (PDF) and uses the same data,
+        This page accompanies the Task 1 report and uses the same data,
         method and numbers. The report is the group&apos;s answer; this page
         lets you change three of its choices and see how the results respond.
       </p>
 
       {/* --- Controls ------------------------------------------------------- */}
-      <div className="ex-controls">
+      <div className="explorer-layout">
+      <aside className="ex-controls">
         <div className="ex-control">
           <p className="ex-legend">EVENT WINDOW</p>
           <div className="ex-options">
@@ -865,8 +866,9 @@ export default function Task1Explorer() {
             <strong>{whereInReport(model, outlier, start, end)}</strong>
           </p>
         </div>
-      </div>
+      </aside>
 
+      <div className="ex-views">
       {/* --- View A: CAAR and tests ---------------------------------------- */}
       {t && (
         <section className="ex-view" aria-label="CAAR and tests">
@@ -1224,6 +1226,8 @@ export default function Task1Explorer() {
           </p>
         </section>
       )}
+      </div>
+      </div>
     </div>
   );
 }
